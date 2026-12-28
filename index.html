@@ -163,7 +163,14 @@ section.page.active{animation:popIn .45s ease both}
 <label>攤位編號</label><input type="text" id="f-ev-booth">
 <label>攤位名</label><input type="text" id="f-ev-boothName">
 <label>活動備註</label><input type="text" id="f-ev-note">
-<label>委託狀態（例如：開放中／暫停接單）</label><input type="text" id="f-com-status">
+<label>委託狀態</label>
+<select id="f-com-status" style="width:100%;font:inherit;padding:9px 12px;border:2px solid #e5d9b0;border-radius:12px;background:#fffdf4;color:var(--ink)">
+<option value="開放中">🟢 開放中</option>
+<option value="暫停接單">🔴 暫停接單</option>
+<option value="名額已滿">🟠 名額已滿</option>
+<option value="排單中">🟡 排單中</option>
+<option value="整理中">⚪ 整理中</option>
+</select>
 <label>委託標題</label><input type="text" id="f-com-title">
 <label>委託內容（價錢、流程、注意事項等）</label><textarea id="f-com-body"></textarea>
 <label>委託項目（每個項目一格，可上載多張範例圖）</label><div id="f-com-items"></div>
@@ -274,7 +281,9 @@ function render(c){
   $('evVenue').textContent=c.event.venue;$('evNote').textContent=c.event.note;
   $('mailTitle').textContent=c.mail.title;$('mailBody').textContent=c.mail.body;
   const com=c.commission||{status:'委託',title:'委託',body:'委託詳情整理中，有興趣歡迎經社交平台聯絡'};
-  $('comStatus').textContent=com.status||'委託';$('comTitle').textContent=com.title||'委託';
+  const badge=$('comStatus');badge.textContent=com.status||'委託';
+  const colours={'開放中':'#cdeed3','暫停接單':'#f6d2d0','名額已滿':'#fbe3c2','排單中':'#f7e3a1','整理中':'#eee'};
+  badge.style.background=colours[com.status]||'#f7e3a1';$('comTitle').textContent=com.title||'委託';
   $('comBody').textContent=com.body||'';
   const ci=$('comItems');ci.innerHTML='';
   (com.items||[]).forEach(w=>{const d=el('div',null,'work');
@@ -361,7 +370,7 @@ function fillEditor(c){
   $('f-ev-name').value=c.event.name;$('f-ev-date').value=c.event.date;$('f-ev-venue').value=c.event.venue;
   $('f-ev-booth').value=c.event.booth;$('f-ev-boothName').value=c.event.boothName;$('f-ev-note').value=c.event.note;
   const com=c.commission||{status:'',title:'委託',body:''};
-  $('f-com-status').value=com.status||'';$('f-com-title').value=com.title||'';$('f-com-body').value=com.body||'';
+  const stSel=$('f-com-status');stSel.value=[...stSel.options].some(o=>o.value===com.status)?com.status:'整理中';$('f-com-title').value=com.title||'';$('f-com-body').value=com.body||'';
   const fci=$('f-com-items');fci.innerHTML='';
   (com.items||[]).forEach(w=>fci.appendChild(workRow(w,'項目名稱（例如 Q版頭像）','價錢／說明')));
   $('f-mail-title').value=c.mail.title;$('f-mail-body').value=c.mail.body;
