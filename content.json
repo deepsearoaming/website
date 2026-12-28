@@ -262,7 +262,7 @@
       "note": "",
       "price": "30",
       "status": "販售中",
-      "ip": "VOCALOID",
+      "ip": "VOCALOID、Project SEKAI",
       "type": "鍵帽",
       "variants": [
         "初音未來（底座有光）",
@@ -377,6 +377,27 @@
       "images": [
         {
           "src": "images/1798486339722-74125.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "Q版",
+      "note": "",
+      "price": "25",
+      "status": "販售中",
+      "ip": "Project SEKAI",
+      "type": "飯友厚立牌",
+      "variants": [],
+      "variantStock": {},
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "4",
+      "bundlePrice": "80",
+      "images": [
+        {
+          "src": "images/1798487807994-72524.jpg",
           "title": ""
         }
       ]
