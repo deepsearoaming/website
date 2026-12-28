@@ -646,7 +646,10 @@ const cart={};
 const cartKey=(i,v)=>i+'::'+(v||'');
 const cartQty=i=>Object.keys(cart).filter(k=>k.startsWith(i+'::')).reduce((a,k)=>a+cart[k],0);
 const stockLeft=w=>(w.stock===''||w.stock==null)?null:parseInt(w.stock,10);
-const isSoldOut=w=>w.status==='售完'||stockLeft(w)===0;
+const isSoldOut=w=>w.status==='售完'||stockLeft(w)===0||
+  ((w.variants||[]).length&&(w.variants||[]).every(v=>varStock(w,v)===0));
+const varStock=(w,v)=>{const m=(w.variantStock||{})[v];
+  return (m===''||m==null)?null:parseInt(m,10)};
 function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
 function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
 let shopIp='',shopType='';
@@ -735,7 +738,8 @@ function openDetail(c,i){
   const sync=()=>{num.textContent=cart[cartKey(i,selVar)]||0};
   if((w.variants||[]).length){
     const vr=el('div',null,'var-row');
-    w.variants.forEach(v=>{const b=el('button',v);b.type='button';
+    w.variants.forEach(v=>{const b=el('button',v+(varStock(w,v)===0?'（售完）':''));b.type='button';
+      if(varStock(w,v)===0)b.disabled=true;
       if(v===selVar)b.className='on';
       b.onclick=()=>{selVar=v;[...vr.children].forEach(x=>x.classList.toggle('on',x===b));sync()};
       vr.appendChild(b)});
@@ -743,8 +747,9 @@ function openDetail(c,i){
   }
   if(isSoldOut(w)){plus.disabled=true;minus.disabled=true}
   minus.onclick=()=>{const k=cartKey(i,selVar);cart[k]=Math.max(0,(cart[k]||0)-1);sync();renderCart(c)};
-  plus.onclick=()=>{const lim=stockLeft(w);
-    if(lim!=null&&cartQty(i)>=lim){alert('庫存只剩 '+lim+' 件');return}
+  plus.onclick=()=>{const lim=selVar?varStock(w,selVar):stockLeft(w);
+    const cur=selVar?(cart[cartKey(i,selVar)]||0):cartQty(i);
+    if(lim!=null&&cur>=lim){alert('呢款庫存只剩 '+lim+' 件');return}
     const k=cartKey(i,selVar);cart[k]=(cart[k]||0)+1;sync();renderCart(c)};
   sync();
   row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row);
@@ -910,8 +915,8 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       r3.append(ip,tp);body.appendChild(r3);
       const r4=el('div',null,'row');
       const vars=document.createElement('input');vars.type='text';vars.className='w-variants';
-      vars.placeholder='款式（用、分隔，例如 初音、鈴、連）';
-      vars.value=(w.variants||[]).join('、');
+      vars.placeholder='款式連庫存（例如 初音:5、鈴:3）';
+      vars.value=(w.variants||[]).map(v=>v+(((w.variantStock||{})[v]!=null&&(w.variantStock||{})[v]!=='')?':'+w.variantStock[v]:'')).join('、');
       const stock=document.createElement('input');stock.type='number';stock.className='w-stock';
       stock.placeholder='庫存（留空=不限）';stock.min='0';
       stock.value=(w.stock==null?'':w.stock);
@@ -1062,7 +1067,8 @@ function readEditor(){
       status:(b.querySelector('.w-status')||{}).value||'販售中',
       ip:(b.querySelector('.w-ip')||{}).value?b.querySelector('.w-ip').value.trim():'',
       type:(b.querySelector('.w-type')||{}).value?b.querySelector('.w-type').value.trim():'',
-      variants:((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean),
+      variants:((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim().split(/[:：]/)[0].trim()).filter(Boolean),
+      variantStock:Object.fromEntries(((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim().split(/[:：]/)).filter(a=>a[0]&&a[1]!=null&&a[1].trim()!=='').map(a=>[a[0].trim(),a[1].trim()])),
       stock:((b.querySelector('.w-stock')||{}).value||'').trim(),
       isNew:!!(b.querySelector('.w-new')||{}).checked,
       images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
