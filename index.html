@@ -766,6 +766,7 @@ const pageHeads={
   commission:['委託','COMMISSION','委託項目、價錢同流程']
 };
 function showPage(id){
+  scrollTo(0,0);
   document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
   document.body.className='page-'+id;
   const h=pageHeads[id];if(!h)return;
