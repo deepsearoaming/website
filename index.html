@@ -907,7 +907,7 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       yr.placeholder='年份（例如 2026）';yr.inputMode='numeric';
       yr.oninput=()=>{const a=JSON.parse(box.dataset.images);a[k].year=yr.value;
         box.dataset.images=JSON.stringify(a)};
-      if(withPrice)t.append(img,x);else t.append(img,x,cap,yr);
+      t.append(img,x);
       thumbs.appendChild(t);
     });
   };
