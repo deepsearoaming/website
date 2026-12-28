@@ -272,6 +272,13 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 #shopList h3{font-size:16px;margin:2px 0 6px;line-height:1.45}
 #shopList .price-big{color:#e5484d;font-size:17px;margin:2px 0}
 #shopList .muted{font-size:13px}
+
+/* 商品詳情 */
+#shopList .work{cursor:pointer}
+#detail .cat{color:#1f8a9e;font-size:15px}
+#detail h2{color:var(--ink);font-size:26px;line-height:1.4}
+#detail .price-big{color:#e5484d;font-size:24px}
+#detail .carousel-slide img{max-height:70vh}
 </style>
 </head>
 <body>
@@ -418,6 +425,11 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 <p id="cartList" class="muted"></p></div>
 </section>
 
+<section id="detail" class="page">
+<div class="card"><button class="btn small" id="btn-detail-back" type="button">← 返回商店</button>
+<div id="detailBody"></div></div>
+</section>
+
 <section id="commission" class="page">
 <div class="card">
 <span class="badge" id="comStatus">委託</span>
@@ -533,6 +545,7 @@ function renderShop(c){
     minus.onclick=()=>{cart[i]=Math.max(0,(cart[i]||0)-1);num.textContent=cart[i];renderCart(c)};
     plus.onclick=()=>{cart[i]=(cart[i]||0)+1;num.textContent=cart[i];renderCart(c)};
     row.append(minus,num,plus);d.appendChild(row);
+    d.onclick=e=>{if(e.target.closest('.qty')||e.target.closest('.car-btn'))return;openDetail(c,i)};
     sl.appendChild(d)});
   if(!(c.products||[]).length)sl.appendChild(el('p','商品整理中','muted'));
   renderCart(c);
@@ -553,6 +566,31 @@ $('btn-cart-copy').onclick=async()=>{
   const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total;
   try{await navigator.clipboard.writeText(order);alert('訂單已複製，私訊我或者填通販表單貼上就得')}
   catch(e){prompt('複製訂單',order)}};
+
+function openDetail(c,i){
+  const w=c.products[i],box=$('detailBody');box.innerHTML='';
+  const imgs=normImgs(w.images||w.image);
+  if(imgs.length)box.appendChild(carousel(imgs,w.title));
+  const crumb=[w.ip,w.type].filter(Boolean).join('  ›  ');
+  if(crumb)box.appendChild(el('p',crumb,'cat'));
+  if(w.status)box.appendChild(el('span',w.status,'badge'));
+  box.appendChild(el('h2',w.title));
+  if(w.price)box.appendChild(el('span',w.price,'price-big'));
+  if(w.note)box.appendChild(el('p',w.note));
+  const row=el('p',null,'qty');
+  const minus=el('button','−');minus.type='button';
+  const num=el('span',String(cart[i]||0));
+  const plus=el('button','＋');plus.type='button';
+  if(w.status==='售完'){plus.disabled=true;minus.disabled=true}
+  minus.onclick=()=>{cart[i]=Math.max(0,(cart[i]||0)-1);num.textContent=cart[i];renderCart(c)};
+  plus.onclick=()=>{cart[i]=(cart[i]||0)+1;num.textContent=cart[i];renderCart(c)};
+  row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row);
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='detail'));
+  scrollTo({top:0,behavior:'smooth'});
+}
+$('btn-detail-back').onclick=()=>{
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='shop'));
+  if(content)renderShop(content)};
 function render(c){
   $('tagline').textContent=c.tagline||'';
   const av=$('avatar');
