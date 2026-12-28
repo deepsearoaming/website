@@ -986,16 +986,27 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       tp.placeholder='製品種類（例如 立牌）';tp.value=w.type||'';tp.setAttribute('list','typeList');
       r3.append(ip,tp);body.appendChild(r3);
       const r4=el('div',null,'row');
-      const vars=document.createElement('input');vars.type='text';vars.className='w-variants';
-      vars.placeholder='款式連庫存（例如 初音:5、鈴:3）';
-      vars.value=(w.variants||[]).map(v=>v+(((w.variantStock||{})[v]!=null&&(w.variantStock||{})[v]!=='')?':'+w.variantStock[v]:'')).join('、');
       const stock=document.createElement('input');stock.type='number';stock.className='w-stock';
-      stock.placeholder='庫存（留空=不限）';stock.min='0';
+      stock.placeholder='總庫存（留空=不限）';stock.min='0';
       stock.value=(w.stock==null?'':w.stock);
       const newLab=el('label',null);newLab.style.cssText='display:flex;align-items:center;gap:6px;font-weight:800;white-space:nowrap';
       const newChk=document.createElement('input');newChk.type='checkbox';newChk.className='w-new';
       newChk.checked=!!w.isNew;newLab.append(newChk,document.createTextNode('新品'));
-      r4.append(vars,stock,newLab);body.appendChild(r4);
+      r4.append(stock,newLab);body.appendChild(r4);
+      const varBox=el('div',null,'var-box');body.appendChild(varBox);
+      const addVarRow=(name,st)=>{
+        const vr=el('div',null,'row var-edit');
+        const vn=document.createElement('input');vn.type='text';vn.className='v-name';
+        vn.placeholder='款式名（例如 初音未來）';vn.value=name||'';
+        const vs=document.createElement('input');vs.type='number';vs.className='v-stock';
+        vs.placeholder='庫存';vs.min='0';vs.value=(st==null?'':st);
+        const del=el('button','✕','btn small');del.type='button';
+        del.onclick=()=>vr.remove();
+        vr.append(vn,vs,del);varBox.appendChild(vr)};
+      (w.variants||[]).forEach(v=>addVarRow(v,(w.variantStock||{})[v]));
+      const addVar=el('button','＋加款式','btn small');addVar.type='button';
+      addVar.onclick=()=>addVarRow('','');
+      body.appendChild(addVar);
       const r5=el('div',null,'row');
       const addon=document.createElement('input');addon.type='text';addon.className='w-addon';
       addon.placeholder='加購價（第二件起，例如 20）';addon.value=w.addOn||'';
@@ -1143,8 +1154,8 @@ function readEditor(){
       status:(b.querySelector('.w-status')||{}).value||'販售中',
       ip:(b.querySelector('.w-ip')||{}).value?b.querySelector('.w-ip').value.trim():'',
       type:(b.querySelector('.w-type')||{}).value?b.querySelector('.w-type').value.trim():'',
-      variants:((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim().split(/[:：]/)[0].trim()).filter(Boolean),
-      variantStock:Object.fromEntries(((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim().split(/[:：]/)).filter(a=>a[0]&&a[1]!=null&&a[1].trim()!=='').map(a=>[a[0].trim(),a[1].trim()])),
+      variants:[...b.querySelectorAll('.var-edit .v-name')].map(i=>i.value.trim()).filter(Boolean),
+      variantStock:Object.fromEntries([...b.querySelectorAll('.var-edit')].map(r=>[r.querySelector('.v-name').value.trim(),r.querySelector('.v-stock').value.trim()]).filter(a=>a[0]&&a[1]!=='')),
       stock:((b.querySelector('.w-stock')||{}).value||'').trim(),
       isNew:!!(b.querySelector('.w-new')||{}).checked,
       addOn:((b.querySelector('.w-addon')||{}).value||'').trim(),
