@@ -682,7 +682,7 @@ function carousel(imgs,title){
   const box=el('div',null,'carousel'),track=el('div',null,'carousel-track');
   imgs.forEach((im,k)=>{const sl=el('div',null,'carousel-slide');
     const img=document.createElement('img');img.src=im.src;img.alt=im.title||title||'';img.loading='lazy';
-    img.onclick=e=>{if(img.closest('#shopList')||img.closest('#productList'))return;openLightbox(imgs,k,title)};
+    img.onclick=e=>{if(img.closest('#shopList')||img.closest('#productList')||img.closest('.rel-grid'))return;openLightbox(imgs,k,title)};
     const inner=el('div',null,'slide-inner');inner.appendChild(img);
     const cap=[im.title,im.year].filter(Boolean).join(' · ');
     if(cap)inner.appendChild(el('div',cap,'slide-cap'));
@@ -891,7 +891,7 @@ function openDetail(c,i,from){
       d.appendChild(el('h3',x.title));
       if(x.price)d.appendChild(el('span',priceText(x.price)+priceNote(x),'price-big'));
       d.onclick=e=>{e.stopPropagation();if(e.target.closest('.car-btn'))return;openDetail(c,j,from)};
-      d.addEventListener('click',e=>e.stopPropagation(),true);
+
       g.appendChild(d)});
     box.appendChild(g)}
   showPage('detail');
