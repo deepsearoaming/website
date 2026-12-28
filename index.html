@@ -175,6 +175,13 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 #loader .dots span:nth-child(3){background:var(--yellow);animation-delay:.3s}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
 @media (prefers-reduced-motion:reduce){#loader{display:none}}
+
+/* 動態波浪 */
+.band,.foot-band{background:none;border:none;border-radius:0;overflow:hidden;animation:none}
+.band{height:76px}.foot-band{height:76px;transform:scaleY(-1)}
+.band svg,.foot-band svg{display:block;width:200%;height:100%;animation:waveMove 9s linear infinite}
+@keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.band svg,.foot-band svg{animation:none}}
 </style>
 </head>
 <body>
@@ -187,7 +194,11 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <button id="lbPrev" class="lb-btn" type="button" aria-label="上一張">‹</button>
 <button id="lbNext" class="lb-btn" type="button" aria-label="下一張">›</button>
 </div>
-<div class="band"></div>
+<div class="band"><svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0,45 C100,90 200,0 300,45 C400,90 500,0 600,45 C700,90 800,0 900,45 C1000,90 1100,0 1200,45 L1200,90 L0,90 Z" fill="#a8dde8" opacity=".65"/>
+<path d="M0,55 C100,10 200,95 300,55 C400,10 500,95 600,55 C700,10 800,95 900,55 C1000,10 1100,95 1200,55 L1200,90 L0,90 Z" fill="#8fd8d2" opacity=".55"/>
+<path d="M0,68 C100,38 200,92 300,68 C400,38 500,92 600,68 C700,38 800,92 900,68 C1000,38 1100,92 1200,68 L1200,90 L0,90 Z" fill="#f7e3a1" opacity=".7"/>
+</svg></div>
 <button id="menuBtn" type="button" aria-label="目錄" aria-expanded="false">☰</button>
 <div id="menu" role="menu">
 <button type="button" data-go="about">自我介紹</button>
@@ -312,7 +323,11 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <button id="btn-edit" type="button">編輯內容</button>
 </footer>
 </div>
-<div class="foot-band"></div>
+<div class="foot-band"><svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0,45 C100,90 200,0 300,45 C400,90 500,0 600,45 C700,90 800,0 900,45 C1000,90 1100,0 1200,45 L1200,90 L0,90 Z" fill="#a8dde8" opacity=".65"/>
+<path d="M0,55 C100,10 200,95 300,55 C400,10 500,95 600,55 C700,10 800,95 900,55 C1000,10 1100,95 1200,55 L1200,90 L0,90 Z" fill="#8fd8d2" opacity=".55"/>
+<path d="M0,68 C100,38 200,92 300,68 C400,38 500,92 600,68 C700,38 800,92 900,68 C1000,38 1100,92 1200,68 L1200,90 L0,90 Z" fill="#f7e3a1" opacity=".7"/>
+</svg></div>
 <script>
 const REPO='deepsearoaming/website';
 let content=null;let avatarPath='';
