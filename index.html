@@ -696,6 +696,16 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <button class="btn" id="btn-cart-clear" type="button">清空</button></div>
 <div id="cartList" class="muted"></div></div>
 
+<section id="checkout" class="page"><div class="card">
+<button class="btn small" id="btn-checkout-back" type="button">← 返回商店</button>
+<h2>結帳</h2><div id="checkoutList"></div>
+<p><input id="coName" placeholder="收件人" style="width:100%"></p>
+<p><input id="coPhone" placeholder="電話號碼" style="width:100%"></p>
+<p><input id="coAddr" placeholder="SF站點／智能櫃地址或編號" style="width:100%"></p>
+<p><select id="coPay" style="width:100%"><option>Alipay</option><option>PayMe</option><option>FPS</option></select></p>
+<p><input id="coNote" placeholder="備註（可選）" style="width:100%"></p>
+<button class="btn" id="btn-checkout-submit" type="button">複製訂單</button>
+</div></section>
 <section id="commission" class="page">
 <div class="card">
 <span class="badge" id="comStatus">委託</span>
