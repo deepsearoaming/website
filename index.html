@@ -696,7 +696,7 @@ function renderCart(c){
     Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
       const q=cart[k];if(!q)return;const v=k.slice(String(i).length+2);
       total+=priceNum(w.price)*q;count+=q;
-      lines.push(w.title+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
+      lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
   $('cartList').textContent=lines.join('\n');
   $('cartList').dataset.total=total;
