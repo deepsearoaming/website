@@ -883,7 +883,27 @@ function applyLang(){
 }
 $('btn-lang').onclick=()=>{LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);
   if(content)render(content);applyLang()};
-fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c);applyLang()})
+
+/* 自動翻譯內容 */
+async function autoTranslate(){
+  if(LANG!=='en')return;
+  const cache=JSON.parse(localStorage.getItem('trCache')||'{}');
+  const nodes=[];
+  document.querySelectorAll('header .tagline,section.page p,section.page h3,section.page dd,section.page .badge,footer p').forEach(e=>{
+    if(e.children.length||e.closest('#editor'))return;
+    const t=e.textContent.trim();
+    if(t&&/[\u4e00-\u9fff]/.test(t))nodes.push([e,t])});
+  for(const [e,t] of nodes){
+    if(cache[t]){e.textContent=cache[t];continue}
+    try{
+      const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t.slice(0,450))+'&langpair=zh-TW|en');
+      const j=await r.json();const out=j&&j.responseData&&j.responseData.translatedText;
+      if(out&&out!==t){cache[t]=out;e.textContent=out}
+    }catch(err){}
+  }
+  localStorage.setItem('trCache',JSON.stringify(cache));
+}
+fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c);applyLang();autoTranslate()})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
 const pageHeads={
   about:['深海漫遊','Deepsearoaming',null],
@@ -1240,7 +1260,7 @@ $('btn-save').onclick=async()=>{
     close();
     if(b.dataset.edit){$('editor').classList.add('open');
       $('editor').scrollIntoView({behavior:'smooth'});return}
-    if(b.id==='btn-lang'){LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);if(content)render(content);applyLang();showPage(document.querySelector('section.page.active')?.id||'about');return}
+    if(b.id==='btn-lang'){LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);if(content)render(content);applyLang();showPage(document.querySelector('section.page.active')?.id||'about');autoTranslate();return}
     showPage(b.dataset.go);
   });
 })();
