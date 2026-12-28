@@ -852,7 +852,7 @@ function renderShop(c){
         cart[key]=(cart[key]||0)+1;num.textContent=cart[key];renderCart(c);cartToast()};
       row.append(minus,num,plus);
     }
-    d.appendChild(row);
+    if(!isSoldOut(w))d.appendChild(row);
     const fb=el('button',favs.has(i)?'♥':'♡','fav-btn');fb.type='button';if(favs.has(i))fb.classList.add('on');
     fb.onclick=e=>{e.stopPropagation();favs.has(i)?favs.delete(i):favs.add(i);localStorage.setItem('favs',JSON.stringify([...favs]));renderShop(c)};
     d.style.position='relative';d.appendChild(fb);
