@@ -535,9 +535,8 @@ footer{margin-top:56px}
 <dl>
 <dt>日期</dt><dd id="evDate"></dd>
 <dt>地點</dt><dd id="evVenue"></dd>
-<dt>備註</dt><dd id="evNote"></dd>
+<dt>備註</dt><dd><span id="evNote"></span><span id="mailLinkWrap" style="display:none"> <a id="mailLink" class="btn primary" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener">填通販表單</a></span></dd>
 </dl>
-<p id="mailLinkWrap" style="display:none"><a id="mailLink" class="btn primary" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener">填通販表單</a></p>
 </div>
 </div>
 <div class="card" style="display:none"><h2 id="mailTitle"></h2><p id="mailBody"></p>
@@ -773,12 +772,10 @@ function render(c){
   $('evName').textContent=c.event.name;$('evBooth').textContent=c.event.booth;
   $('evBoothName').textContent=c.event.boothName;$('evDate').textContent=c.event.date;
   $('evVenue').textContent=c.event.venue;$('evNote').textContent=c.event.note;
-  if(!window._mailWrap)window._mailWrap=$('mailLinkWrap');
-  if(window._mailWrap)$('evNote').appendChild(window._mailWrap);
   const nb=$('newsBox');
   if(c.news){nb.textContent='📢 '+c.news;nb.style.display='block'}else nb.style.display='none';
   $('mailTitle').textContent=c.mail.title;$('mailBody').textContent=c.mail.body;
-  if(c.mail.link){$('mailLink').href=c.mail.link;$('mailLinkWrap').style.display='block'}
+  if(c.mail.link){$('mailLink').href=c.mail.link;$('mailLinkWrap').style.display='inline-block'}
   else $('mailLinkWrap').style.display='none';
   const pl=$('productList');pl.innerHTML='';
   (c.products||[]).forEach((w,i)=>{const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
