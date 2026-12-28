@@ -1030,6 +1030,7 @@ function showPage(id){
   scrollTo(0,0);
   document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
   document.body.className='page-'+id+((typeof LANG!=='undefined'&&LANG==='en')?' lang-en':'');
+  if(id==='shop')$('cartFab').style.display='';
   const h=pageHeads[id];if(!h)return;
   const headsEn={about:'Deepsearoaming',booth:'Event Info',shop:'Shop',detail:'Item',commission:'Commission'};
   $('pageTitle').textContent=(typeof LANG!=='undefined'&&LANG==='en')?headsEn[id]:h[0];$('pageEn').textContent=h[1];
