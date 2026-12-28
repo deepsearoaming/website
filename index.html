@@ -507,6 +507,9 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 #cartToast.show{opacity:1}
 
 #booth .reveal{opacity:1;transform:none}
+
+.bundle-price{color:inherit;font-weight:400}
+#cartDiscount{text-align:right;color:#e5484d;font-weight:700;padding:2px}
 </style>
 </head>
 <body class="page-about">
@@ -826,6 +829,12 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
       const q=cart[k];if(!q)return;const v=k.slice(String(i).length+2);
       count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
+  const disc=[];
+  (c.products||[]).forEach((w,i)=>{const q=cartQty(i);if(!q)return;
+    const full=priceNum(w.price)*q,act=lineTotal(w,q);
+    if(full>act)disc.push('折扣：'+w.title+(w.type?' '+w.type:'')+' -$'+(full-act))});
+  let de=$('cartDiscount');if(!de){de=el('p');de.id='cartDiscount'}
+  de.innerHTML=disc.join('<br>');de.style.display=disc.length?'':'none';
   $('cartSummary').innerHTML=count?'<span>總數 '+count+' 件</span><span>總價 HK$'+total+'</span>':'購物車係空嘅';
   $('cartFabN').textContent=count;
   $('btn-cart-copy').style.display=$('btn-cart-clear').style.display=count?'':'none';
@@ -835,7 +844,7 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
     count&&gifts[0]?'再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
   let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartCard').appendChild(ge)}
   ge.textContent=gift;
-  const cc=$('cartCard');cc.append($('cartList'),$('cartBar'),cc.querySelector('.row'),ge);
+  const cc=$('cartCard');cc.append($('cartList'),$('cartBar'),de,cc.querySelector('.row'),ge);
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
   (c.products||[]).forEach((w,i)=>{let seen=0;
     Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
