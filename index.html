@@ -919,8 +919,7 @@ $('btn-checkout-submit').onclick=async()=>{
   const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total+
    '\n收件人：'+$('coName').value+'\n電話：'+$('coPhone').value+'\n地址：'+$('coAddr').value+
    '\n付款：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
-  await navigator.clipboard.writeText(order);alert('訂單已複製');
-  const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank')};
+  await navigator.clipboard.writeText(order);alert('訂單已複製，請私訊傳送')};
 $('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
 $('btn-cart-copy').onclick=async()=>{
   const txt=$('cartList').dataset.text||'';
