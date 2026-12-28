@@ -433,6 +433,9 @@ body.lang-en.page-about h1{letter-spacing:.04em;font-size:clamp(30px,9vw,52px);w
 
 #cartCard{display:none}
 body.page-shop #cartCard,body.page-detail #cartCard{display:block}
+
+#cartCard{position:relative;z-index:20}
+.new-badge{z-index:2}
 </style>
 </head>
 <body class="page-about">
@@ -746,8 +749,8 @@ function renderCart(c){
       count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
-  const gift=total>=50?'🎁 已滿 $50，送隨機明信片＋初音貼紙':
-    total>=30?'🎁 已滿 $30，送隨機明信片一張（滿 $50 再送初音貼紙）':
+  const pc=Math.floor(total/30),st=Math.floor(total/50);
+  const gift=total>=30?'🎁 特典：隨機明信片 × '+pc+(st?'，初音貼紙 × '+st:'')+'（送完即止）':
     count?'🎁 再買 HK$'+(30-total)+' 滿 $30 送隨機明信片':'';
   let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartSummary').after(ge)}
   ge.textContent=gift;
