@@ -355,6 +355,11 @@ footer{margin-top:390px}
 .stock-note{color:#c0392b;font-weight:800}
 
 .wrap{padding-bottom:6px}footer{padding-bottom:2px;margin-bottom:0}
+
+.ev-head{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.ev-title{flex:1;min-width:0}
+.ev-head .booth-no{flex:0 0 auto;padding:10px 16px}
+.ev-head .booth-no b{font-size:28px}
 </style>
 </head>
 <body class="page-about">
@@ -473,10 +478,12 @@ footer{margin-top:390px}
 
 <section id="booth" class="page">
 <div class="card">
-<span class="badge">最新活動</span>
-<h2 style="margin-top:10px" id="evName"></h2>
-<div class="booth">
+<div class="ev-head">
+<div class="ev-title"><span class="badge">最新活動</span>
+<h2 style="margin-top:10px" id="evName"></h2></div>
 <div class="booth-no">攤位<b id="evBooth"></b><span id="evBoothName"></span></div>
+</div>
+<div class="booth">
 <dl>
 <dt>日期</dt><dd id="evDate"></dd>
 <dt>地點</dt><dd id="evVenue"></dd>
