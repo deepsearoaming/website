@@ -355,6 +355,31 @@
           "title": ""
         }
       ]
+    },
+    {
+      "title": "MARs女僕",
+      "note": "",
+      "price": "20",
+      "status": "販售中",
+      "ip": "Pretty Rhythm",
+      "type": "飯友厚立牌",
+      "variants": [
+        "春音艾菈",
+        "天宮旋",
+        "高峰美音"
+      ],
+      "variantStock": {},
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798486339722-74125.jpg",
+          "title": ""
+        }
+      ]
     }
   ],
   "mail": {
