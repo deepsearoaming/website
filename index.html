@@ -724,7 +724,8 @@ $('btn-cart-copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(order);alert('訂單已複製，私訊我或者填通販表單貼上就得')}
   catch(e){prompt('複製訂單',order)}};
 
-function openDetail(c,i){
+function openDetail(c,i,from){
+  $('btn-detail-back').style.display=(from==='booth'?'none':'');
   const w=c.products[i],box=$('detailBody');box.innerHTML='';
   const imgs=normImgs(w.images||w.image);
   if(imgs.length)box.appendChild(carousel(imgs,w.title));
@@ -798,7 +799,7 @@ function render(c){
     d.appendChild(h3);
     if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
     if(w.note)d.appendChild(el('p',w.note,'muted'));
-    d.onclick=e=>{if(e.target.closest('.car-btn'))return;openDetail(c,i)};
+    d.onclick=e=>{if(e.target.closest('.car-btn'))return;openDetail(c,i,'booth')};
     pl.appendChild(d)});
   if(!(c.products||[]).length)pl.appendChild(el('p','商品整理中','muted'));
   renderShop(c);
