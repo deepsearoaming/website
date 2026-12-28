@@ -262,6 +262,16 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 
 .price-big{display:block;font-size:20px;font-weight:900;color:#c98a12;margin:4px 0}
 #shopList .price-big{font-size:17px}
+
+/* 商店 BOOTH 式排版：兩個一列 */
+#shopList{grid-template-columns:repeat(2,1fr);gap:22px 14px}
+#shopList .work{border:none;padding:0;background:none;text-align:left}
+#shopList .carousel{border-radius:6px;overflow:hidden;background:#f4f6f7}
+#shopList .carousel-slide img{width:100%;aspect-ratio:1;object-fit:cover;max-height:none}
+#shopList .cat{color:#1f8a9e;font-size:14px;margin:8px 0 2px}
+#shopList h3{font-size:16px;margin:2px 0 6px;line-height:1.45}
+#shopList .price-big{color:#e5484d;font-size:17px;margin:2px 0}
+#shopList .muted{font-size:13px}
 </style>
 </head>
 <body>
@@ -507,6 +517,7 @@ function renderShop(c){
     const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
     const imgs=normImgs(w.images||w.image);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
+    if(w.type)d.appendChild(el('p',w.type,'cat'));
     d.appendChild(el('h3',w.title));
     const badges=el('p',null);
     if(w.price)d.appendChild(el('span',w.price,'price-big'));
