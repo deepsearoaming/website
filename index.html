@@ -658,11 +658,11 @@ function filterTabs(id,values,current,set){
     b.onclick=()=>{set(v);renderShop(content)};box.appendChild(b)});
 }
 function renderShop(c){
-  filterTabs('ipTabs',[...new Set((c.products||[]).map(w=>w.ip).filter(Boolean))],shopIp,v=>shopIp=v);
+  filterTabs('ipTabs',[...new Set((c.products||[]).flatMap(w=>(w.ip||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean)))],shopIp,v=>shopIp=v);
   filterTabs('typeTabs',[...new Set((c.products||[]).map(w=>w.type).filter(Boolean))],shopType,v=>shopType=v);
   const sl=$('shopList');sl.innerHTML='';
   (c.products||[]).forEach((w,i)=>{
-    if(shopIp&&w.ip!==shopIp)return;
+    if(shopIp&&!(w.ip||'').split(/[、,，]/).map(x=>x.trim()).includes(shopIp))return;
     if(shopType&&w.type!==shopType)return;
     const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
     const imgs=normImgs(w.images||w.image);
@@ -907,7 +907,7 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
     r2.appendChild(price);body.appendChild(r2);
     if(showStatus){const r3=el('div',null,'row');
       const ip=document.createElement('input');ip.type='text';ip.className='w-ip';
-      ip.placeholder='IP（例如 VOCALOID）';ip.value=w.ip||'';ip.setAttribute('list','ipList');
+      ip.placeholder='IP（可多個，用、分隔）';ip.value=w.ip||'';ip.setAttribute('list','ipList');
       const tp=document.createElement('input');tp.type='text';tp.className='w-type';
       tp.placeholder='製品種類（例如 立牌）';tp.value=w.type||'';tp.setAttribute('list','typeList');
       r3.append(ip,tp);body.appendChild(r3);
