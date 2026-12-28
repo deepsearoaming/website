@@ -871,6 +871,18 @@ function openDetail(c,i,from){
   if(from!=='booth'){row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row)}
   $('cartCard').style.display=(from==='booth'?'none':'');
   $('cartFab').style.display=(from==='booth'?'none':'');
+  const rel=(c.products||[]).map((x,j)=>[x,j]).filter(([x,j])=>j!==i&&x.ip&&w.ip&&
+    x.ip.split(/[、,，]/).some(v=>w.ip.split(/[、,，]/).map(t=>t.trim()).includes(v.trim()))).slice(0,4);
+  if(rel.length){box.appendChild(el('h3','相關商品'));
+    const g=el('div',null,'grid');
+    rel.forEach(([x,j])=>{const d=el('div',null,'work');
+      const im=normImgs(x.images||x.image);
+      if(im.length)d.appendChild(carousel(im,x.title));
+      d.appendChild(el('h3',x.title));
+      if(x.price)d.appendChild(el('span',priceText(x.price)+priceNote(x),'price-big'));
+      d.onclick=e=>{if(e.target.closest('.car-btn'))return;openDetail(c,j,from)};
+      g.appendChild(d)});
+    box.appendChild(g)}
   showPage('detail');
   scrollTo(0,0);
 }
