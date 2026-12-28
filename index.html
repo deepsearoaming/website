@@ -287,9 +287,13 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 .car-btn:hover{background:none;opacity:1}
 .car-prev{left:2px}.car-next{right:2px}
 #lb .car-btn{font-size:72px}
+
+/* 非主頁標題移高 */
+body:not(.page-about) header{padding-top:2px;margin-top:-34px}
+body:not(.page-about) header h1{margin-top:0}
 </style>
 </head>
-<body>
+<body class="page-about">
 <div id="loader"><div class="now">NOW LOADING<i>.</i><i>.</i><i>.</i></div><div class="bar"><span></span></div><div class="tip">DEEPSEAROAMING</div></div>
 
 <div id="lightbox" role="dialog" aria-label="全屏圖片">
@@ -659,6 +663,7 @@ const pageHeads={
 };
 function showPage(id){
   document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
+  document.body.className='page-'+id;
   const h=pageHeads[id];if(!h)return;
   $('pageTitle').textContent=h[0];$('pageEn').textContent=h[1];
   $('tagline').textContent=h[2]===null?(content?content.tagline||'':''):h[2];
