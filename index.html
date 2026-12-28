@@ -225,6 +225,15 @@ h2{letter-spacing:.05em}
 /* 大字：疏字距宋體 */
 h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-indent:.32em;
  background:none;border:none;box-shadow:none;color:#6e4c0d}
+
+/* 商店 */
+#cartBar{position:sticky;bottom:14px;background:#fff;border:2px solid var(--yellow);border-radius:18px;
+ padding:12px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;
+ box-shadow:0 10px 28px rgba(180,150,70,.3);flex-wrap:wrap;margin-top:16px}
+#cartList{white-space:pre-line}
+.qty{display:inline-flex;gap:8px;align-items:center;font-weight:900}
+.qty button{width:30px;height:30px;border-radius:50%;border:2px solid var(--blue);background:#fff;
+ color:#2f7f96;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
@@ -258,6 +267,7 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 <button type="button" data-go="about" data-anchor="worksCard">作品</button>
 <button type="button" data-go="booth">出攤資訊</button>
 <button type="button" data-go="booth" data-anchor="productsCard">商品一覽</button>
+<button type="button" data-go="shop">商店</button>
 <button type="button" data-go="commission">委託</button>
 <button type="button" data-edit="1">編輯內容</button>
 </div>
@@ -355,6 +365,15 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 </section>
 
 
+<section id="shop" class="page">
+<div class="card"><h2>商店</h2><p class="muted">揀好商品加入購物車，再複製訂單內容私訊我或者填通販表單。</p>
+<div class="grid" id="shopList"></div>
+<div id="cartBar"><span id="cartSummary">購物車係空嘅</span>
+<span><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
+<button class="btn" id="btn-cart-clear" type="button">清空</button></span></div>
+<p id="cartList" class="muted"></p></div>
+</section>
+
 <section id="commission" class="page">
 <div class="card">
 <span class="badge" id="comStatus">委託</span>
@@ -442,6 +461,48 @@ function renderWorks(c){
     d.appendChild(el('h3',w.title));d.appendChild(el('p',w.note,'muted'));wl.appendChild(d)});
   if(!wl.children.length)wl.appendChild(el('p','冇符合嘅作品','muted'));
 }
+
+const cart={};
+function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
+function renderShop(c){
+  const sl=$('shopList');sl.innerHTML='';
+  (c.products||[]).forEach((w,i)=>{
+    const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
+    const imgs=normImgs(w.images||w.image);
+    if(imgs.length)d.appendChild(carousel(imgs,w.title));
+    d.appendChild(el('h3',w.title));
+    const badges=el('p',null);
+    if(w.price){badges.appendChild(el('span',w.price,'badge'));badges.append(' ')}
+    if(w.status)badges.appendChild(el('span',w.status,'badge'));
+    d.appendChild(badges);d.appendChild(el('p',w.note,'muted'));
+    const row=el('p',null,'qty');
+    const minus=el('button','−');minus.type='button';
+    const num=el('span',String(cart[i]||0));
+    const plus=el('button','＋');plus.type='button';
+    if(w.status==='售完'){plus.disabled=true;minus.disabled=true}
+    minus.onclick=()=>{cart[i]=Math.max(0,(cart[i]||0)-1);num.textContent=cart[i];renderCart(c)};
+    plus.onclick=()=>{cart[i]=(cart[i]||0)+1;num.textContent=cart[i];renderCart(c)};
+    row.append(minus,num,plus);d.appendChild(row);
+    sl.appendChild(d)});
+  if(!(c.products||[]).length)sl.appendChild(el('p','商品整理中','muted'));
+  renderCart(c);
+}
+function renderCart(c){
+  const lines=[];let total=0,count=0;
+  (c.products||[]).forEach((w,i)=>{const q=cart[i]||0;if(!q)return;
+    const sub=priceNum(w.price)*q;total+=sub;count+=q;
+    lines.push(w.title+' × '+q+(w.price?'（'+w.price+'）':''))});
+  $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
+  $('cartList').textContent=lines.join('\n');
+  $('cartList').dataset.total=total;
+}
+$('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
+$('btn-cart-copy').onclick=async()=>{
+  const txt=$('cartList').textContent;
+  if(!txt){alert('購物車係空嘅');return}
+  const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total;
+  try{await navigator.clipboard.writeText(order);alert('訂單已複製，私訊我或者填通販表單貼上就得')}
+  catch(e){prompt('複製訂單',order)}};
 function render(c){
   $('tagline').textContent=c.tagline||'';
   const av=$('avatar');
@@ -475,6 +536,7 @@ function render(c){
     if(w.status)badges.appendChild(el('span',w.status,'badge'));
     d.appendChild(badges);d.appendChild(el('p',w.note,'muted'));pl.appendChild(d)});
   if(!(c.products||[]).length)pl.appendChild(el('p','商品整理中','muted'));
+  renderShop(c);
   const com=c.commission||{status:'委託',title:'委託',body:'委託詳情整理中，有興趣歡迎經社交平台聯絡'};
   const badge=$('comStatus');badge.textContent=com.status||'委託';
   const colours={'開放中':'#cdeed3','暫停接單':'#f6d2d0','名額已滿':'#fbe3c2','排單中':'#f7e3a1','整理中':'#eee'};
