@@ -474,7 +474,7 @@ function carousel(imgs,title){
   const box=el('div',null,'carousel'),track=el('div',null,'carousel-track');
   imgs.forEach((im,k)=>{const sl=el('div',null,'carousel-slide');
     const img=document.createElement('img');img.src=im.src;img.alt=im.title||title||'';img.loading='lazy';
-    img.onclick=()=>openLightbox(imgs,k,title);
+    img.onclick=e=>{if(img.closest('#shopList'))return;openLightbox(imgs,k,title)};
     const inner=el('div',null,'slide-inner');inner.appendChild(img);
     const cap=[im.title,im.year].filter(Boolean).join(' · ');
     if(cap)inner.appendChild(el('div',cap,'slide-cap'));
