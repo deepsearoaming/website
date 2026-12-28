@@ -297,6 +297,27 @@
       ]
     },
     {
+      "title": "初音未來 16th迷你",
+      "note": "",
+      "price": "10",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "立牌",
+      "variants": [],
+      "variantStock": {},
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798493643705-74195.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
       "title": "賽車初音2023",
       "note": "",
       "price": "8",
@@ -461,6 +482,54 @@
       "images": [
         {
           "src": "images/1798486339722-74125.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "四小隻半切",
+      "note": "",
+      "price": "10",
+      "status": "販售中",
+      "ip": "Alien Stage",
+      "type": "貼紙",
+      "variants": [],
+      "variantStock": {},
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798493591849-74199.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "Sua Mizi女僕",
+      "note": "",
+      "price": "7",
+      "status": "販售中",
+      "ip": "Alien Stage",
+      "type": "小卡",
+      "variants": [
+        "Sua",
+        "Mizi"
+      ],
+      "variantStock": {
+        "Sua": "0",
+        "Mizi": "0"
+      },
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798493690477-74349.jpg",
           "title": ""
         }
       ]
