@@ -664,6 +664,8 @@ const cartQty=i=>Object.keys(cart).filter(k=>k.startsWith(i+'::')).reduce((a,k)=
 const stockLeft=w=>(w.stock===''||w.stock==null)?null:parseInt(w.stock,10);
 const isSoldOut=w=>w.status==='售完'||stockLeft(w)===0||
   ((w.variants||[]).length&&(w.variants||[]).every(v=>varStock(w,v)===0));
+const lineTotal=(w,q)=>{const p=priceNum(w.price),a=priceNum(w.addOn);
+  return (w.addOn&&q>1)?p+a*(q-1):p*q};
 const varStock=(w,v)=>{const m=(w.variantStock||{})[v];
   return (m===''||m==null)?null:parseInt(m,10)};
 function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
@@ -689,7 +691,7 @@ function renderShop(c){
     const h3=el('h3',w.title);
     if(w.type){const c=el('span',' '+w.type,'cat');h3.appendChild(c)}
     d.appendChild(h3);
-    if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
+    if(w.price)d.appendChild(el('span',priceText(w.price)+(w.addOn?'（加購 '+priceText(w.addOn)+'@1）':''),'price-big'));
     if(w.note)d.appendChild(el('p',w.note,'muted'));
     if(isSoldOut(w))d.appendChild(el('p','售完','stock-note'));
     const row=el('p',null,'qty');
@@ -718,9 +720,10 @@ function renderShop(c){
 function renderCart(c){
   const lines=[];let total=0,count=0;
   (c.products||[]).forEach((w,i)=>{
+    total+=lineTotal(w,cartQty(i));
     Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
       const q=cart[k];if(!q)return;const v=k.slice(String(i).length+2);
-      total+=priceNum(w.price)*q;count+=q;
+      count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
@@ -755,7 +758,7 @@ function openDetail(c,i,from){
   if(crumb)box.appendChild(el('p',crumb,'cat'));
   if(w.status)box.appendChild(el('span',w.status,'badge'));
   box.appendChild(el('h2',w.title));
-  if(w.price)box.appendChild(el('span',priceText(w.price),'price-big'));
+  if(w.price)box.appendChild(el('span',priceText(w.price)+(w.addOn?'（加購 '+priceText(w.addOn)+'@1）':''),'price-big'));
   if(w.note)box.appendChild(el('p',w.note));
   if(isSoldOut(w))box.appendChild(el('p','售完','stock-note'));
   let selVar=(w.variants||[])[0]||'';
@@ -819,7 +822,7 @@ function render(c){
     const h3=el('h3',w.title);
     if(w.type)h3.appendChild(el('span',' '+w.type,'cat'));
     d.appendChild(h3);
-    if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
+    if(w.price)d.appendChild(el('span',priceText(w.price)+(w.addOn?'（加購 '+priceText(w.addOn)+'@1）':''),'price-big'));
     if(w.note)d.appendChild(el('p',w.note,'muted'));
     d.onclick=e=>{if(e.target.closest('.car-btn'))return;openDetail(c,i,'booth')};
     pl.appendChild(d)});
@@ -952,7 +955,11 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       const newLab=el('label',null);newLab.style.cssText='display:flex;align-items:center;gap:6px;font-weight:800;white-space:nowrap';
       const newChk=document.createElement('input');newChk.type='checkbox';newChk.className='w-new';
       newChk.checked=!!w.isNew;newLab.append(newChk,document.createTextNode('新品'));
-      r4.append(vars,stock,newLab);body.appendChild(r4)}}
+      r4.append(vars,stock,newLab);body.appendChild(r4);
+      const r5=el('div',null,'row');
+      const addon=document.createElement('input');addon.type='text';addon.className='w-addon';
+      addon.placeholder='加購價（第二件起，例如 20）';addon.value=w.addOn||'';
+      r5.appendChild(addon);body.appendChild(r5)}}
   const thumbs=el('div',null,'thumbs');body.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
@@ -1100,6 +1107,7 @@ function readEditor(){
       variantStock:Object.fromEntries(((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim().split(/[:：]/)).filter(a=>a[0]&&a[1]!=null&&a[1].trim()!=='').map(a=>[a[0].trim(),a[1].trim()])),
       stock:((b.querySelector('.w-stock')||{}).value||'').trim(),
       isNew:!!(b.querySelector('.w-new')||{}).checked,
+      addOn:((b.querySelector('.w-addon')||{}).value||'').trim(),
       images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value,link:$('f-mail-link').value.trim()}};
 }
