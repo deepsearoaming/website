@@ -289,7 +289,9 @@ function render(c){
   (com.items||[]).forEach(w=>{const d=el('div',null,'work');
     const imgs=[].concat(w.images||w.image||[]).flatMap(x=>String(x).split(',')).map(x=>x.trim()).filter(Boolean);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
-    d.appendChild(el('h3',w.title));d.appendChild(el('p',w.note,'muted'));ci.appendChild(d)});
+    d.appendChild(el('h3',w.title));
+    if(w.price){const p=el('p',null);const b=el('span',w.price,'badge');p.appendChild(b);d.appendChild(p)}
+    d.appendChild(el('p',w.note,'muted'));ci.appendChild(d)});
 }
 fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c)})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
@@ -304,7 +306,7 @@ function rowInputs(values,placeholders){
   return row;
 }
 
-function workRow(w,titlePh,notePh){
+function workRow(w,titlePh,notePh,showPrice){
   const box=el('div',null,'work-edit');
   const imgs=[].concat(w.images||w.image||[]).flatMap(x=>String(x).split(',')).map(x=>x.trim()).filter(Boolean);
   box.dataset.images=JSON.stringify(imgs);
@@ -319,6 +321,10 @@ function workRow(w,titlePh,notePh){
   const dnBtn=el('button','↓','btn small');dnBtn.type='button';dnBtn.title='下移';
   dnBtn.onclick=()=>{const n=box.nextElementSibling;if(n)box.parentNode.insertBefore(n,box)};
   r1.append(title,note,upBtn,dnBtn,del);box.appendChild(r1);
+  if(showPrice){const r2=el('div',null,'row');
+    const price=document.createElement('input');price.type='text';price.className='w-price';
+    price.value=w.price||'';price.placeholder='價錢（例如 HK$150 起）';
+    r2.appendChild(price);box.appendChild(r2)}
   const thumbs=el('div',null,'thumbs');box.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
@@ -372,7 +378,7 @@ function fillEditor(c){
   const com=c.commission||{status:'',title:'委託',body:''};
   const stSel=$('f-com-status');stSel.value=[...stSel.options].some(o=>o.value===com.status)?com.status:'整理中';$('f-com-title').value=com.title||'';$('f-com-body').value=com.body||'';
   const fci=$('f-com-items');fci.innerHTML='';
-  (com.items||[]).forEach(w=>fci.appendChild(workRow(w,'項目名稱（例如 Q版頭像）','價錢／說明')));
+  (com.items||[]).forEach(w=>fci.appendChild(workRow(w,'項目名稱（例如 Q版頭像）','說明',true)));
   $('f-mail-title').value=c.mail.title;$('f-mail-body').value=c.mail.body;
   $('f-token').value=localStorage.getItem('gh-token')||'';
 }
@@ -388,13 +394,14 @@ function readEditor(){
     commission:{status:$('f-com-status').value,title:$('f-com-title').value,body:$('f-com-body').value,
       items:[...$('f-com-items').querySelectorAll('.work-edit')].map(b=>({
         title:b.querySelector('.w-title').value.trim(),note:b.querySelector('.w-note').value.trim(),
+        price:(b.querySelector('.w-price')||{}).value?b.querySelector('.w-price').value.trim():'',
         images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title)},
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value}};
 }
 $('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
 $('btn-close').onclick=()=>$('editor').classList.remove('open');
 $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
-$('add-com-item').onclick=()=>$('f-com-items').appendChild(workRow({title:'',note:'',images:[]},'項目名稱（例如 Q版頭像）','價錢／說明'));
+$('add-com-item').onclick=()=>$('f-com-items').appendChild(workRow({title:'',note:'',images:[]},'項目名稱（例如 Q版頭像）','說明',true));
 $('add-work').onclick=()=>$('f-works').appendChild(workRow({title:'',note:'',images:[]}));
 $('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（未儲存，客人仲未睇到）'};
 $('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
