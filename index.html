@@ -325,8 +325,8 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 <div class="wrap">
 <header>
 <img id="avatar" alt="深海漫遊頭像">
-<h1>深海漫遊</h1>
-<p class="en">Deepsearoaming</p>
+<h1 id="pageTitle">深海漫遊</h1>
+<p class="en" id="pageEn">Deepsearoaming</p>
 <p class="tagline" id="tagline"></p>
 </header>
 
@@ -593,11 +593,11 @@ function openDetail(c,i){
   minus.onclick=()=>{cart[i]=Math.max(0,(cart[i]||0)-1);num.textContent=cart[i];renderCart(c)};
   plus.onclick=()=>{cart[i]=(cart[i]||0)+1;num.textContent=cart[i];renderCart(c)};
   row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row);
-  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='detail'));
+  showPage('detail');
   scrollTo({top:0,behavior:'smooth'});
 }
 $('btn-detail-back').onclick=()=>{
-  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='shop'));
+  showPage('shop');
   if(content)renderShop(content)};
 function render(c){
   $('tagline').textContent=c.tagline||'';
@@ -652,8 +652,19 @@ function render(c){
 }
 fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c)})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
+const pageHeads={
+  about:['深海漫遊','Deepsearoaming',null],
+  booth:['出攤資訊','EVENT INFO','活動、攤位同通販資訊'],
+  shop:['商店','SHOP','同人製品一覽，揀好加入購物車'],
+  detail:['商品詳情','ITEM',''],
+  commission:['委託','COMMISSION','委託項目、價錢同流程']
+};
 function showPage(id){
   document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
+  const h=pageHeads[id];if(!h)return;
+  $('pageTitle').textContent=h[0];$('pageEn').textContent=h[1];
+  $('tagline').textContent=h[2]===null?(content?content.tagline||'':''):h[2];
+  $('avatar').style.display=(id==='about'&&content&&content.avatar)?'block':'none';
 }
 /* 編輯器 */
 function rowInputs(values,placeholders){
