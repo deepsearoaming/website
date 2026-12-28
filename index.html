@@ -347,7 +347,9 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 </div><div class="ed-sec" data-sec="mail"><label>通販標題</label><input type="text" id="f-mail-title">
 <label>通販內容</label><textarea id="f-mail-body"></textarea>
 <label>通販表單連結</label><input type="url" id="f-mail-link">
-</div><div class="ed-sec" data-sec="shop"><label>商店商品（每件一格，可上載多張圖）</label><div id="f-products"></div>
+</div><div class="ed-sec" data-sec="shop"><label>商店商品（每件一格，可上載多張圖）</label>
+<datalist id="ipList"><option value="VOCALOID"><option value="Project SEKAI"><option value="Alien Stage"><option value="星光少女"><option value="槍彈辯駁"><option value="我推的孩子"><option value="原創"></datalist>
+<datalist id="typeList"><option value="立牌"><option value="掛件"><option value="小卡"><option value="明信片"><option value="貼紙"><option value="襟章"><option value="飯友"><option value="鍵帽"><option value="亞克力磚"></datalist><div id="f-products"></div>
 <button class="btn small" id="add-product" type="button">＋加商品</button>
 </div>
 <p id="editStatus"></p>
@@ -392,6 +394,8 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 
 <section id="shop" class="page">
 <div class="card"><h2>商店</h2><p class="muted">揀好商品加入購物車，再複製訂單內容私訊我或者填通販表單。</p>
+<div class="filterbar"><span id="ipBtns"></span></div>
+<div class="filterbar"><span id="typeBtns"></span></div>
 <div class="grid" id="shopList"></div>
 <div id="cartBar"><span id="cartSummary">購物車係空嘅</span>
 <span><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
@@ -489,9 +493,20 @@ function renderWorks(c){
 
 const cart={};
 function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
+let shopIp='',shopType='';
+function filterBtns(id,values,current,set){
+  const box=$(id);box.innerHTML='';
+  ['',...values].forEach(v=>{const b=el('button',v||'全部');b.type='button';
+    if(v===current)b.className='on';
+    b.onclick=()=>{set(v);renderShop(content)};box.appendChild(b)});
+}
 function renderShop(c){
+  filterBtns('ipBtns',[...new Set((c.products||[]).map(w=>w.ip).filter(Boolean))],shopIp,v=>shopIp=v);
+  filterBtns('typeBtns',[...new Set((c.products||[]).map(w=>w.type).filter(Boolean))],shopType,v=>shopType=v);
   const sl=$('shopList');sl.innerHTML='';
   (c.products||[]).forEach((w,i)=>{
+    if(shopIp&&w.ip!==shopIp)return;
+    if(shopType&&w.type!==shopType)return;
     const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
     const imgs=normImgs(w.images||w.image);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
@@ -499,6 +514,8 @@ function renderShop(c){
     const badges=el('p',null);
     if(w.price){badges.appendChild(el('span',w.price,'badge'));badges.append(' ')}
     if(w.status)badges.appendChild(el('span',w.status,'badge'));
+    if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
+    if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
     d.appendChild(badges);d.appendChild(el('p',w.note,'muted'));
     const row=el('p',null,'qty');
     const minus=el('button','−');minus.type='button';
@@ -559,6 +576,8 @@ function render(c){
     const badges=el('p',null);
     if(w.price){badges.appendChild(el('span',w.price,'badge'));badges.append(' ')}
     if(w.status)badges.appendChild(el('span',w.status,'badge'));
+    if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
+    if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
     d.appendChild(badges);d.appendChild(el('p',w.note,'muted'));pl.appendChild(d)});
   if(!(c.products||[]).length)pl.appendChild(el('p','商品整理中','muted'));
   renderShop(c);
@@ -612,7 +631,13 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       sel.style.cssText='font:inherit;padding:8px;border:2px solid #e5d9b0;border-radius:12px;background:#fffdf4';
       ['販售中','少量','售完','預訂'].forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;sel.appendChild(o)});
       sel.value=w.status||'販售中';r2.appendChild(sel)}
-    r2.appendChild(price);box.appendChild(r2)}
+    r2.appendChild(price);box.appendChild(r2);
+    if(showStatus){const r3=el('div',null,'row');
+      const ip=document.createElement('input');ip.type='text';ip.className='w-ip';
+      ip.placeholder='IP（例如 VOCALOID）';ip.value=w.ip||'';ip.setAttribute('list','ipList');
+      const tp=document.createElement('input');tp.type='text';tp.className='w-type';
+      tp.placeholder='製品種類（例如 立牌）';tp.value=w.type||'';tp.setAttribute('list','typeList');
+      r3.append(ip,tp);box.appendChild(r3)}}
   const thumbs=el('div',null,'thumbs');box.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
@@ -753,6 +778,8 @@ function readEditor(){
       title:b.querySelector('.w-title').value.trim(),note:b.querySelector('.w-note').value.trim(),
       price:(b.querySelector('.w-price')||{}).value?b.querySelector('.w-price').value.trim():'',
       status:(b.querySelector('.w-status')||{}).value||'販售中',
+      ip:(b.querySelector('.w-ip')||{}).value?b.querySelector('.w-ip').value.trim():'',
+      type:(b.querySelector('.w-type')||{}).value?b.querySelector('.w-type').value.trim():'',
       images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value,link:$('f-mail-link').value.trim()}};
 }
