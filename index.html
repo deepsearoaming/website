@@ -96,6 +96,7 @@ section.page.active{animation:popIn .45s ease both}
 <nav role="tablist" aria-label="網站頁面">
 <button role="tab" aria-selected="true" data-tab="about">自我介紹</button>
 <button role="tab" aria-selected="false" data-tab="booth">出攤資訊</button>
+<button role="tab" aria-selected="false" data-tab="commission">委託</button>
 </nav>
 
 <div id="editor" aria-label="編輯模式">
@@ -119,6 +120,9 @@ section.page.active{animation:popIn .45s ease both}
 <label>攤位編號</label><input type="text" id="f-ev-booth">
 <label>攤位名</label><input type="text" id="f-ev-boothName">
 <label>活動備註</label><input type="text" id="f-ev-note">
+<label>委託狀態（例如：開放中／暫停接單）</label><input type="text" id="f-com-status">
+<label>委託標題</label><input type="text" id="f-com-title">
+<label>委託內容（價錢、流程、注意事項等）</label><textarea id="f-com-body"></textarea>
 <label>通販標題</label><input type="text" id="f-mail-title">
 <label>通販內容</label><textarea id="f-mail-body"></textarea>
 <p id="editStatus"></p>
@@ -150,6 +154,15 @@ section.page.active{animation:popIn .45s ease both}
 </div>
 </div>
 <div class="card"><h2 id="mailTitle"></h2><p id="mailBody"></p></div>
+</section>
+
+
+<section id="commission" class="page">
+<div class="card">
+<span class="badge" id="comStatus">委託</span>
+<h2 style="margin-top:10px" id="comTitle">委託</h2>
+<p id="comBody"></p>
+</div>
 </section>
 
 <footer>
@@ -214,6 +227,9 @@ function render(c){
   $('evBoothName').textContent=c.event.boothName;$('evDate').textContent=c.event.date;
   $('evVenue').textContent=c.event.venue;$('evNote').textContent=c.event.note;
   $('mailTitle').textContent=c.mail.title;$('mailBody').textContent=c.mail.body;
+  const com=c.commission||{status:'委託',title:'委託',body:'委託詳情整理中，有興趣歡迎經社交平台聯絡'};
+  $('comStatus').textContent=com.status||'委託';$('comTitle').textContent=com.title||'委託';
+  $('comBody').textContent=com.body||'';
 }
 fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c)})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
@@ -236,6 +252,8 @@ function fillEditor(c){
   (c.works||[]).forEach(w=>fw.appendChild(rowInputs([w.title,w.note,[].concat(w.images||w.image||[]).join(',')],['標題','說明','圖片路徑，多張用逗號分開'])));
   $('f-ev-name').value=c.event.name;$('f-ev-date').value=c.event.date;$('f-ev-venue').value=c.event.venue;
   $('f-ev-booth').value=c.event.booth;$('f-ev-boothName').value=c.event.boothName;$('f-ev-note').value=c.event.note;
+  const com=c.commission||{status:'',title:'委託',body:''};
+  $('f-com-status').value=com.status||'';$('f-com-title').value=com.title||'';$('f-com-body').value=com.body||'';
   $('f-mail-title').value=c.mail.title;$('f-mail-body').value=c.mail.body;
   $('f-token').value=localStorage.getItem('gh-token')||'';
 }
@@ -246,6 +264,7 @@ function readEditor(){
     works:rows('f-works').filter(r=>r[0]).map(r=>({title:r[0],note:r[1],images:r[2].split(',').map(x=>x.trim()).filter(Boolean)})),
     event:{name:$('f-ev-name').value,date:$('f-ev-date').value,venue:$('f-ev-venue').value,
       booth:$('f-ev-booth').value,boothName:$('f-ev-boothName').value,note:$('f-ev-note').value},
+    commission:{status:$('f-com-status').value,title:$('f-com-title').value,body:$('f-com-body').value},
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value}};
 }
 $('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
