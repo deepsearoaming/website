@@ -473,6 +473,8 @@ body.page-shop #cartCard.open,body.page-detail #cartCard.open{display:block;posi
 .cart-del{position:absolute;top:2px;right:0;width:28px;height:28px;padding:0;border-radius:50%}
 .cart-ctrl{justify-content:flex-end}
 #cartSummary{font-weight:900}
+
+#cartBar{border:none;background:none;padding:8px 2px}
 </style>
 </head>
 <body class="page-about">
@@ -790,6 +792,7 @@ function renderCart(c){
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('總數 '+count+' 件　總價 HK$'+total):'購物車係空嘅';
   $('cartFabN').textContent=count;
+  $('btn-cart-copy').style.display=$('btn-cart-clear').style.display=count?'':'none';
   const gifts=(c.gifts&&c.gifts.length)?c.gifts:[{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
   const got=gifts.map(g=>({name:g.name,n:Math.floor(total/(+g.amt||1))})).filter(x=>x.n>0);
   const gift=got.length?'🎁 特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）':
