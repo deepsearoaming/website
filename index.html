@@ -501,6 +501,10 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 .var-row button{position:relative}
 .var-n{position:absolute;top:-8px;right:-6px;background:#e5484d;color:#fff;border-radius:999px;
  min-width:22px;height:22px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
+
+#cartToast{position:fixed;right:16px;bottom:86px;z-index:61;background:#5b4326;color:#fff;
+ padding:8px 14px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s}
+#cartToast.show{opacity:1}
 </style>
 </head>
 <body class="page-about">
@@ -654,6 +658,7 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <div class="card"><button class="btn small" id="btn-detail-back" type="button">← 返回商店</button>
 <div id="detailBody"></div></div>
 </section>
+<div id="cartToast">已添加到購物車</div>
 <button id="cartFab" type="button" aria-label="購物車"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5b4326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg><span class="n" id="cartFabN">0</span></button>
 <div class="card" id="cartCard"><div id="cartBar"><span id="cartSummary">購物車係空嘅</span></div>
 <div class="row"><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
@@ -799,7 +804,7 @@ function renderShop(c){
       minus.onclick=()=>{cart[key]=Math.max(0,(cart[key]||0)-1);num.textContent=cart[key];renderCart(c)};
       plus.onclick=()=>{const lim=stockLeft(w);
         if(lim!=null&&cartQty(i)>=lim){alert('庫存只剩 '+lim+' 件');return}
-        cart[key]=(cart[key]||0)+1;num.textContent=cart[key];renderCart(c)};
+        cart[key]=(cart[key]||0)+1;num.textContent=cart[key];renderCart(c);cartToast()};
       row.append(minus,num,plus);
     }
     d.appendChild(row);
@@ -808,6 +813,9 @@ function renderShop(c){
   if(!(c.products||[]).length)sl.appendChild(el('p','商品整理中','muted'));
   renderCart(c);
 }
+
+let toastTimer;function cartToast(){const t=$('cartToast');t.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1200)}
 function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
   const lines=[];let total=0,count=0;
   (c.products||[]).forEach((w,i)=>{
@@ -897,7 +905,7 @@ function openDetail(c,i,from){
   plus.onclick=()=>{const lim=selVar?varStock(w,selVar):stockLeft(w);
     const cur=selVar?(cart[cartKey(i,selVar)]||0):cartQty(i);
     if(lim!=null&&cur>=lim){alert('呢款庫存只剩 '+lim+' 件');return}
-    const k=cartKey(i,selVar);cart[k]=(cart[k]||0)+1;sync();renderCart(c)};
+    const k=cartKey(i,selVar);cart[k]=(cart[k]||0)+1;sync();renderCart(c);cartToast()};
   sync();
   if(from!=='booth'){row.append(minus,num,plus);box.appendChild(row)}
   $('cartCard').style.display=(from==='booth'?'none':'');
