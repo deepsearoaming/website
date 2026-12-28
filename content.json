@@ -1,1 +1,46 @@
-{"about":"我是深海漫遊（Deepsearoaming），一個同人創作者。\n\n主要創作 Project SEKAI 和 VOCALOID 的作品，也會在同人展出攤，攤位名為「深海旅館」。","event":{"booth":"M51","boothName":"深海旅館","date":"2026年12月25–26日","name":"Rainbow Gala 34","note":"場後通販表單截止：2027年1月3日 23:59","venue":"AsiaWorld-Expo HALL 3–8"},"mail":{"body":"RG34 場後通販表單開放中，截止時間為 2027年1月3日 23:59。","title":"通販資訊"},"social":[{"label":"Instagram","url":"https://www.instagram.com/deepsearoaming/"},{"label":"Facebook","url":"https://www.facebook.com/share/191iPYEVAc/"},{"label":"X","url":"https://x.com/Deepsearoaming"},{"label":"Threads","url":"https://www.threads.com/@deepsearoaming"}],"tagline":"同人創作者，主要畫 Project SEKAI / VOCALOID 的作品。","works":[{"image":"","note":"作品整理中","title":"Project SEKAI"},{"image":"","note":"作品整理中","title":"VOCALOID"}]}
+{
+  "tagline": "您好！這邊是同人創作者，主要畫 Project SEKAI / VOCALOID 的作品",
+  "about": "我是深海漫遊（Deepsearoaming），也可以叫我塩！\n\n主要創作 Project SEKAI 和 VOCALOID 的作品，也會在同人展出攤，攤位名為「深海旅館」",
+  "social": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/deepsearoaming/"
+    },
+    {
+      "label": "Facebook",
+      "url": "https://www.facebook.com/share/191iPYEVAc/"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/Deepsearoaming"
+    },
+    {
+      "label": "Threads",
+      "url": "https://www.threads.com/@deepsearoaming"
+    }
+  ],
+  "works": [
+    {
+      "title": "Project SEKAI",
+      "note": "作品整理中",
+      "image": ""
+    },
+    {
+      "title": "VOCALOID",
+      "note": "作品整理中",
+      "image": ""
+    }
+  ],
+  "event": {
+    "name": "Rainbow Gala 34",
+    "date": "2026年12月25–26日",
+    "venue": "AsiaWorld-Expo HALL 3–8",
+    "booth": "M51",
+    "boothName": "深海旅館",
+    "note": "場後通販表單截止：2027年1月3日 23:59"
+  },
+  "mail": {
+    "title": "通販資訊",
+    "body": "RG34 場後通販表單開放中，截止時間為 2027年1月3日 23:59"
+  }
+}
