@@ -851,7 +851,7 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
       const del=el('button','✕','btn small cart-del');del.type='button';
       del.onclick=()=>{cart[k]=0;renderShop(c);renderCart(c)};
       const ctrl=el('span',null,'cart-ctrl');ctrl.append(dec,el('span',''+q),inc);row.append(ctrl,del);
-      if(w.price){const bp=w.bundleQty&&cartQty(i)>=+w.bundleQty;const ao=w.addOn&&seen>=1;row.appendChild(el('span',bp?'$'+priceNum(w.bundlePrice)+'@'+w.bundleQty:ao?priceText(w.addOn):priceText(w.price),(bp||ao)?'bundle-price':''))}
+      if(w.price){const bp=w.bundleQty&&cartQty(i)>=+w.bundleQty&&seen<Math.floor(cartQty(i)/+w.bundleQty)*+w.bundleQty;const ao=w.addOn&&seen>=1;row.appendChild(el('span',bp?'$'+priceNum(w.bundlePrice)+'@'+w.bundleQty:ao?priceText(w.addOn):priceText(w.price),(bp||ao)?'bundle-price':''))}
       seen+=q;
       cl.appendChild(row)})});
   cl.dataset.total=total;
