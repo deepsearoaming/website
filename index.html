@@ -764,13 +764,13 @@ function renderCart(c){
       const q=cart[k];if(!q)return;const v=k.slice(String(i).length+2);
       count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
-  $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
+  $('cartSummary').textContent=count?('購物車：共 '+count+' 件，總價 HK$'+total):'購物車係空嘅';
   $('cartFabN').textContent=count;
   const gifts=(c.gifts&&c.gifts.length)?c.gifts:[{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
   const got=gifts.map(g=>({name:g.name,n:Math.floor(total/(+g.amt||1))})).filter(x=>x.n>0);
   const gift=got.length?'🎁 特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）':
     count&&gifts[0]?'🎁 再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
-  let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartSummary').after(ge)}
+  let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartCard').appendChild(ge)}
   ge.textContent=gift;
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
   (c.products||[]).forEach((w,i)=>{
