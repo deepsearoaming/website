@@ -541,12 +541,8 @@ function renderShop(c){
     const h3=el('h3',w.title);
     if(w.type){const c=el('span',' '+w.type,'cat');h3.appendChild(c)}
     d.appendChild(h3);
-    const badges=el('p',null);
     if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
-    if(w.status)badges.appendChild(el('span',w.status,'badge'));
-    if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
-    if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
-    d.appendChild(badges);d.appendChild(el('p',w.note,'muted'));
+    if(w.note)d.appendChild(el('p',w.note,'muted'));
     const row=el('p',null,'qty');
     const minus=el('button','−');minus.type='button';
     const num=el('span',String(cart[i]||0));
