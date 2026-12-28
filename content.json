@@ -174,22 +174,61 @@
       ]
     },
     {
-      "title": "鳳笑夢情人節",
+      "title": "大臉",
       "note": "",
-      "price": "5",
+      "price": "30",
       "status": "販售中",
-      "ip": "Project SEKAI",
-      "type": "方卡",
+      "ip": "VOCALOID、Project SEKAI",
+      "type": "鍵帽",
+      "variants": [
+        "初音未來（底座有光）",
+        "初音未來（底座無光）",
+        "鏡音鈴（底座有光）",
+        "鏡音鈴（底座無光）",
+        "鏡音連（底座有光）",
+        "鏡音連（底座無光）",
+        "鳳笑夢（底座有光）",
+        "鳳笑夢（底座無光）"
+      ],
+      "variantStock": {
+        "初音未來（底座有光）": "3",
+        "初音未來（底座無光）": "4",
+        "鏡音鈴（底座有光）": "4",
+        "鏡音鈴（底座無光）": "4",
+        "鏡音連（底座有光）": "4",
+        "鏡音連（底座無光）": "4",
+        "鳳笑夢（底座有光）": "3",
+        "鳳笑夢（底座無光）": "3"
+      },
+      "stock": "",
+      "isNew": true,
+      "addOn": "20",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798482710120-74339.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "初音未來 打喊露",
+      "note": "",
+      "price": "38",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "亞克力厚磚",
       "variants": [],
       "variantStock": {},
-      "stock": "",
+      "stock": "0",
       "isNew": false,
       "addOn": "",
       "bundleQty": "",
       "bundlePrice": "",
       "images": [
         {
-          "src": "images/1798477667527-72248.png",
+          "src": "images/1798493225828-65161.jpg",
           "title": ""
         }
       ]
@@ -237,6 +276,27 @@
       ]
     },
     {
+      "title": "初音未來 16th彩虹板",
+      "note": "",
+      "price": "25",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "掛件",
+      "variants": [],
+      "variantStock": {},
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798493335632-72228.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
       "title": "賽車初音2023",
       "note": "",
       "price": "8",
@@ -253,45 +313,6 @@
       "images": [
         {
           "src": "images/1798480438861-74342.png",
-          "title": ""
-        }
-      ]
-    },
-    {
-      "title": "大臉",
-      "note": "",
-      "price": "30",
-      "status": "販售中",
-      "ip": "VOCALOID、Project SEKAI",
-      "type": "鍵帽",
-      "variants": [
-        "初音未來（底座有光）",
-        "初音未來（底座無光）",
-        "鏡音鈴（底座有光）",
-        "鏡音鈴（底座無光）",
-        "鏡音連（底座有光）",
-        "鏡音連（底座無光）",
-        "鳳笑夢（底座有光）",
-        "鳳笑夢（底座無光）"
-      ],
-      "variantStock": {
-        "初音未來（底座有光）": "3",
-        "初音未來（底座無光）": "4",
-        "鏡音鈴（底座有光）": "4",
-        "鏡音鈴（底座無光）": "4",
-        "鏡音連（底座有光）": "4",
-        "鏡音連（底座無光）": "4",
-        "鳳笑夢（底座有光）": "3",
-        "鳳笑夢（底座無光）": "3"
-      },
-      "stock": "",
-      "isNew": true,
-      "addOn": "20",
-      "bundleQty": "",
-      "bundlePrice": "",
-      "images": [
-        {
-          "src": "images/1798482710120-74339.jpg",
           "title": ""
         }
       ]
@@ -326,6 +347,27 @@
       ]
     },
     {
+      "title": "鳳笑夢情人節",
+      "note": "",
+      "price": "5",
+      "status": "販售中",
+      "ip": "Project SEKAI",
+      "type": "方卡",
+      "variants": [],
+      "variantStock": {},
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798477667527-72248.png",
+          "title": ""
+        }
+      ]
+    },
+    {
       "title": "W×S餅乾",
       "note": "",
       "price": "15",
@@ -352,31 +394,6 @@
       "images": [
         {
           "src": "images/1798485560924-74171.jpg",
-          "title": ""
-        }
-      ]
-    },
-    {
-      "title": "MARs女僕",
-      "note": "",
-      "price": "20",
-      "status": "販售中",
-      "ip": "Pretty Rhythm",
-      "type": "飯友厚立牌",
-      "variants": [
-        "春音艾菈",
-        "天宮旋",
-        "高峰美音"
-      ],
-      "variantStock": {},
-      "stock": "",
-      "isNew": false,
-      "addOn": "",
-      "bundleQty": "",
-      "bundlePrice": "",
-      "images": [
-        {
-          "src": "images/1798486339722-74125.jpg",
           "title": ""
         }
       ]
@@ -419,6 +436,31 @@
       "images": [
         {
           "src": "images/1798487807994-72524.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "MARs女僕",
+      "note": "",
+      "price": "20",
+      "status": "販售中",
+      "ip": "Pretty Rhythm",
+      "type": "飯友厚立牌",
+      "variants": [
+        "春音艾菈",
+        "天宮旋",
+        "高峰美音"
+      ],
+      "variantStock": {},
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
+      "images": [
+        {
+          "src": "images/1798486339722-74125.jpg",
           "title": ""
         }
       ]
