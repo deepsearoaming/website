@@ -430,6 +430,9 @@ footer{margin-top:56px}
 #shopList .qty button.btn{width:auto;height:auto;border-radius:999px;padding:6px 18px;white-space:nowrap;line-height:1.2}
 
 body.lang-en.page-about h1{letter-spacing:.04em;font-size:clamp(30px,9vw,52px);white-space:nowrap}
+
+#cartCard{display:none}
+body.page-shop #cartCard,body.page-detail #cartCard{display:block}
 </style>
 </head>
 <body class="page-about">
@@ -574,16 +577,17 @@ body.lang-en.page-about h1{letter-spacing:.04em;font-size:clamp(30px,9vw,52px);w
 <div class="tabbar" id="ipTabs"></div>
 <div class="tabbar" id="typeTabs"></div>
 <div class="grid" id="shopList"></div>
-<div id="cartBar"><span id="cartSummary">購物車係空嘅</span>
-<span><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
-<button class="btn" id="btn-cart-clear" type="button">清空</button></span></div>
-<div id="cartList" class="muted"></div></div>
+</div>
 </section>
 
 <section id="detail" class="page">
 <div class="card"><button class="btn small" id="btn-detail-back" type="button">← 返回商店</button>
 <div id="detailBody"></div></div>
 </section>
+<div class="card" id="cartCard"><div id="cartBar"><span id="cartSummary">購物車係空嘅</span>
+<span><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
+<button class="btn" id="btn-cart-clear" type="button">清空</button></span></div>
+<div id="cartList" class="muted"></div></div>
 
 <section id="commission" class="page">
 <div class="card">
