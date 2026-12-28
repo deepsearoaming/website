@@ -23,12 +23,24 @@
     {
       "title": "Project SEKAI",
       "note": "作品整理中",
-      "image": "images/1798469074841-72248.png"
+      "images": [
+        "images/1798469074841-72248.png",
+        "images/1798469686233-29558.png",
+        "images/1798469690811-29556.png",
+        "images/1798469694335-29555.png",
+        "images/1798469698229-29557.png",
+        "images/1798469702289-29559.png"
+      ]
     },
     {
       "title": "VOCALOID",
       "note": "作品整理中",
-      "image": "images/1798469119772-71722.png"
+      "images": [
+        "images/1798469119772-71722.png",
+        "images/1798469711682-73663.png",
+        "images/1798469715247-73907.png",
+        "images/1798469718253-62974.png"
+      ]
     }
   ],
   "event": {
@@ -38,6 +50,12 @@
     "booth": "M51",
     "boothName": "深海旅館",
     "note": "場後通販表單截止：2027年1月3日 23:59"
+  },
+  "commission": {
+    "status": "",
+    "title": "委託",
+    "body": "",
+    "items": []
   },
   "mail": {
     "title": "通販資訊",
