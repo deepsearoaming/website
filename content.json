@@ -24,22 +24,52 @@
       "title": "VOCALOID",
       "note": "作品整理中",
       "images": [
-        "images/1798469119772-71722.png",
-        "images/1798469711682-73663.png",
-        "images/1798469715247-73907.png",
-        "images/1798469718253-62974.png"
+        {
+          "src": "images/1798469119772-71722.png",
+          "title": "魔法未來2026"
+        },
+        {
+          "src": "images/1798469711682-73663.png",
+          "title": "聖誕節2026"
+        },
+        {
+          "src": "images/1798469715247-73907.png",
+          "title": "鏡音生日2026"
+        },
+        {
+          "src": "images/1798469718253-62974.png",
+          "title": "Miku打喊露"
+        }
       ]
     },
     {
       "title": "Project SEKAI",
       "note": "作品整理中",
       "images": [
-        "images/1798469074841-72248.png",
-        "images/1798469686233-29558.png",
-        "images/1798469690811-29556.png",
-        "images/1798469694335-29555.png",
-        "images/1798469698229-29557.png",
-        "images/1798469702289-29559.png"
+        {
+          "src": "images/1798469074841-72248.png",
+          "title": "Emu情人節"
+        },
+        {
+          "src": "images/1798469686233-29558.png",
+          "title": "W×S"
+        },
+        {
+          "src": "images/1798469690811-29556.png",
+          "title": "L/n"
+        },
+        {
+          "src": "images/1798469694335-29555.png",
+          "title": "25時"
+        },
+        {
+          "src": "images/1798469698229-29557.png",
+          "title": "MMJ"
+        },
+        {
+          "src": "images/1798469702289-29559.png",
+          "title": "VBS"
+        }
       ]
     }
   ],
@@ -52,8 +82,8 @@
     "note": "場後通販表單截止：2027年1月3日 23:59"
   },
   "commission": {
-    "status": "",
-    "title": "抱娃頭像",
+    "status": "整理中",
+    "title": "",
     "body": "",
     "items": []
   },
