@@ -485,6 +485,8 @@ body.page-shop #cartCard.open,body.page-detail #cartCard.open{display:block;posi
 .bundle-price{color:#e5484d;font-weight:900}
 
 body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){display:none!important}
+
+#cartSummary{display:flex;justify-content:flex-end;gap:28px;width:100%}
 </style>
 </head>
 <body class="page-about">
@@ -800,7 +802,7 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
       const q=cart[k];if(!q)return;const v=k.slice(String(i).length+2);
       count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
-  $('cartSummary').textContent=count?('總數 '+count+' 件　總價 HK$'+total):'購物車係空嘅';
+  $('cartSummary').innerHTML=count?'<span>總數 '+count+' 件</span><span>總價 HK$'+total+'</span>':'購物車係空嘅';
   $('cartFabN').textContent=count;
   $('btn-cart-copy').style.display=$('btn-cart-clear').style.display=count?'':'none';
   const gifts=(c.gifts&&c.gifts.length)?c.gifts:[{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
