@@ -510,6 +510,9 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 
 .bundle-price{color:inherit;font-weight:400}
 #cartDiscount{text-align:right;color:#e5484d;font-weight:700;padding:2px}
+
+#cartDiscount{border-top:2px solid #e8d9ae;padding-top:10px}
+#cartBar{border-top:none;padding-top:2px}
 </style>
 </head>
 <body class="page-about">
@@ -844,7 +847,7 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
     count&&gifts[0]?'再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
   let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartCard').appendChild(ge)}
   ge.textContent=gift;
-  const cc=$('cartCard');cc.append($('cartList'),$('cartBar'),de,cc.querySelector('.row'),ge);
+  const cc=$('cartCard');cc.append($('cartList'),de,$('cartBar'),cc.querySelector('.row'),ge);
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
   (c.products||[]).forEach((w,i)=>{let seen=0;
     Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
