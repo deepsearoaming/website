@@ -759,7 +759,7 @@ function openDetail(c,i,from){
     if(lim!=null&&cur>=lim){alert('呢款庫存只剩 '+lim+' 件');return}
     const k=cartKey(i,selVar);cart[k]=(cart[k]||0)+1;sync();renderCart(c)};
   sync();
-  row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row);
+  if(from!=='booth'){row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row)}
   showPage('detail');
   scrollTo(0,0);
 }
