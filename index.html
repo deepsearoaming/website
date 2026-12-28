@@ -82,10 +82,33 @@ section.page.active{animation:popIn .45s ease both}
 .car-dots{display:flex;gap:6px;justify-content:center;padding:8px 0 2px}
 .car-dot{width:9px;height:9px;border-radius:50%;border:none;background:#e5d9b0;cursor:pointer;padding:0}
 .car-dot.on{background:#c99a2e}
+
+/* 右上目錄 */
+#menuBtn{position:fixed;top:16px;right:16px;z-index:50;width:48px;height:48px;border-radius:50%;
+ border:3px solid var(--yellow);background:rgba(255,255,255,.94);color:#6e4c0d;font-size:24px;line-height:1;
+ cursor:pointer;box-shadow:0 6px 18px rgba(180,150,70,.3)}
+#menuBtn:hover{transform:translateY(-2px)}
+#menu{position:fixed;top:72px;right:16px;z-index:50;background:#fff;border:3px solid var(--yellow);
+ border-radius:18px;padding:10px;min-width:190px;box-shadow:0 14px 34px rgba(180,150,70,.3);
+ opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .25s ease,transform .25s ease}
+#menu.open{opacity:1;pointer-events:auto;transform:none}
+#menu button{display:block;width:100%;text-align:left;font:inherit;font-weight:800;color:var(--ink);
+ background:none;border:none;border-radius:12px;padding:10px 14px;cursor:pointer}
+#menu button:hover{background:#fff6d8}
 </style>
 </head>
 <body>
 <div class="band"></div>
+<button id="menuBtn" type="button" aria-label="目錄" aria-expanded="false">☰</button>
+<div id="menu" role="menu">
+<button type="button" data-go="about">自我介紹</button>
+<button type="button" data-go="about" data-anchor="socialCard">社交平台</button>
+<button type="button" data-go="about" data-anchor="worksCard">作品</button>
+<button type="button" data-go="booth">出攤資訊</button>
+<button type="button" data-go="commission">委託</button>
+<button type="button" data-edit="1">編輯內容</button>
+</div>
+
 <div class="wrap">
 <header>
 <h1>深海漫遊</h1>
@@ -136,8 +159,8 @@ section.page.active{animation:popIn .45s ease both}
 
 <section id="about" class="page active">
 <div class="card"><h2>關於我</h2><p id="aboutText"></p></div>
-<div class="card"><h2>社交平台</h2><div class="social" id="socialList"></div></div>
-<div class="card"><h2>作品</h2><div class="grid" id="worksList"></div></div>
+<div class="card" id="socialCard"><h2>社交平台</h2><div class="social" id="socialList"></div></div>
+<div class="card" id="worksCard"><h2>作品</h2><div class="grid" id="worksList"></div></div>
 </section>
 
 <section id="booth" class="page">
@@ -317,6 +340,25 @@ $('f-image').addEventListener('change',async e=>{
   }),{threshold:.12});
   document.querySelectorAll('.card').forEach((c,i)=>{
     c.classList.add('reveal');c.style.transitionDelay=(i%3)*0.08+'s';io.observe(c);
+  });
+})();
+
+/* 目錄選單 */
+(function(){
+  const btn=$('menuBtn'),menu=$('menu');
+  const close=()=>{menu.classList.remove('open');btn.setAttribute('aria-expanded','false')};
+  btn.onclick=e=>{e.stopPropagation();
+    const open=menu.classList.toggle('open');
+    btn.setAttribute('aria-expanded',String(open))};
+  document.addEventListener('click',e=>{if(!menu.contains(e.target))close()});
+  menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    close();
+    if(b.dataset.edit){$('editor').classList.add('open');
+      $('editor').scrollIntoView({behavior:'smooth'});return}
+    const tab=document.querySelector('nav button[data-tab="'+b.dataset.go+'"]');
+    if(tab)tab.click();
+    const target=b.dataset.anchor?$(b.dataset.anchor):$(b.dataset.go);
+    setTimeout(()=>target&&target.scrollIntoView({behavior:'smooth',block:'start'}),60);
   });
 })();
 </script>
