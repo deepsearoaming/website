@@ -910,7 +910,17 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
 $('cartFab').onclick=e=>{e.stopPropagation();$('cartCard').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('cartCard')))$('cartCard').classList.remove('open')});
 $('btn-cart-form').onclick=()=>{const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank');else alert('表單連結未設定')};
-$('btn-checkout').onclick=async()=>{await $('btn-cart-copy').onclick();const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank')};
+$('btn-checkout').onclick=()=>{$('cartCard').classList.remove('open');
+  $('checkoutList').innerHTML=$('cartList').innerHTML+'<p>'+$('cartSummary').textContent+'</p>';
+  showPage('checkout');scrollTo(0,0)};
+$('btn-checkout-back').onclick=()=>showPage('shop');
+$('btn-checkout-submit').onclick=async()=>{
+  const txt=$('cartList').dataset.text||'';if(!txt){alert('購物車係空嘅');return}
+  const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total+
+   '\n收件人：'+$('coName').value+'\n電話：'+$('coPhone').value+'\n地址：'+$('coAddr').value+
+   '\n付款：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
+  await navigator.clipboard.writeText(order);alert('訂單已複製');
+  const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank')};
 $('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
 $('btn-cart-copy').onclick=async()=>{
   const txt=$('cartList').dataset.text||'';
