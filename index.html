@@ -311,6 +311,12 @@ body:not(.page-about) header h1,body:not(.page-about) header .en,body:not(.page-
 body:not(.page-about) header h1{text-indent:0!important}
 .filterbar select{font-size:14px;padding:6px 28px 6px 12px;border-radius:999px;border:2px solid #a8d8e6;background:#fff;color:#1f7a94;font-weight:700}
 .filterbar{display:inline-block;margin:0 8px 10px 0}
+
+.tabbar{display:flex;gap:26px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabbar::-webkit-scrollbar{display:none}
+.tabbar button{flex:0 0 auto;background:none;border:none;font-size:16px;color:#9a8f7d;padding:4px 2px;position:relative;font-weight:700}
+.tabbar button.on{color:#b8860b}
+.tabbar button.on::after{content:'';position:absolute;left:15%;right:15%;bottom:-4px;height:3px;border-radius:3px;background:#e3b341}
 </style>
 </head>
 <body class="page-about">
@@ -448,7 +454,8 @@ body:not(.page-about) header h1{text-indent:0!important}
 
 <section id="shop" class="page">
 <div class="card">
-<div><span class="filterbar"><select id="ipSel" aria-label="IP 分類"></select></span><span class="filterbar"><select id="typeSel" aria-label="製品種類"></select></span></div>
+<div class="tabbar" id="ipTabs"></div>
+<div class="tabbar" id="typeTabs"></div>
 <div class="grid" id="shopList"></div>
 <div id="cartBar"><span id="cartSummary">購物車係空嘅</span>
 <span><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
@@ -545,16 +552,15 @@ const cart={};
 function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
 function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
 let shopIp='',shopType='';
-function filterSel(id,values,current,set,label){
-  const sel=$(id);sel.innerHTML='';
-  const all=document.createElement('option');all.value='';all.textContent=label;sel.appendChild(all);
-  values.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});
-  sel.value=current;
-  sel.onchange=()=>{set(sel.value);renderShop(content)};
+function filterTabs(id,values,current,set){
+  const box=$(id);box.innerHTML='';
+  ['',...values].forEach(v=>{const b=el('button',v||'全部');b.type='button';
+    if(v===current)b.className='on';
+    b.onclick=()=>{set(v);renderShop(content)};box.appendChild(b)});
 }
 function renderShop(c){
-  filterSel('ipSel',[...new Set((c.products||[]).map(w=>w.ip).filter(Boolean))],shopIp,v=>shopIp=v,'全部 IP');
-  filterSel('typeSel',[...new Set((c.products||[]).map(w=>w.type).filter(Boolean))],shopType,v=>shopType=v,'全部種類');
+  filterTabs('ipTabs',[...new Set((c.products||[]).map(w=>w.ip).filter(Boolean))],shopIp,v=>shopIp=v);
+  filterTabs('typeTabs',[...new Set((c.products||[]).map(w=>w.type).filter(Boolean))],shopType,v=>shopType=v);
   const sl=$('shopList');sl.innerHTML='';
   (c.products||[]).forEach((w,i)=>{
     if(shopIp&&w.ip!==shopIp)return;
