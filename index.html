@@ -513,6 +513,10 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 
 #cartDiscount{border-top:2px solid #e8d9ae;padding-top:10px}
 #cartBar{border-top:none;padding-top:2px}
+
+#shopList,.booth-products,.rel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#shopList>*,.booth-products>*,.rel-grid>*{min-width:0;overflow:hidden}
+#shopList h3,.booth-products h3,.rel-grid h3{overflow-wrap:break-word}
 </style>
 </head>
 <body class="page-about">
