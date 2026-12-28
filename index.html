@@ -259,6 +259,9 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 #shopList .badge{font-size:11px;padding:2px 8px}
 #shopList .qty button{width:24px;height:24px}
 @media (max-width:420px){#shopList h3{font-size:13px}}
+
+.price-big{display:block;font-size:20px;font-weight:900;color:#c98a12;margin:4px 0}
+#shopList .price-big{font-size:17px}
 </style>
 </head>
 <body>
@@ -506,7 +509,7 @@ function renderShop(c){
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
     d.appendChild(el('h3',w.title));
     const badges=el('p',null);
-    if(w.price){badges.appendChild(el('span',w.price,'badge'));badges.append(' ')}
+    if(w.price)d.appendChild(el('span',w.price,'price-big'));
     if(w.status)badges.appendChild(el('span',w.status,'badge'));
     if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
     if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
@@ -568,7 +571,7 @@ function render(c){
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
     d.appendChild(el('h3',w.title));
     const badges=el('p',null);
-    if(w.price){badges.appendChild(el('span',w.price,'badge'));badges.append(' ')}
+    if(w.price)d.appendChild(el('span',w.price,'price-big'));
     if(w.status)badges.appendChild(el('span',w.status,'badge'));
     if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
     if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
