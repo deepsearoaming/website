@@ -893,16 +893,18 @@ async function autoTranslate(){
   if(LANG!=='en')return;
   const cache=JSON.parse(localStorage.getItem('trCache')||'{}');
   const nodes=[];
-  document.querySelectorAll('header .tagline,section.page p,section.page h3,section.page dd,section.page .badge,footer p').forEach(e=>{
-    if(e.children.length||e.closest('#editor'))return;
-    const t=e.textContent.trim();
-    if(t&&/[\u4e00-\u9fff]/.test(t))nodes.push([e,t])});
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let tn;while(tn=walker.nextNode()){
+    const e=tn.parentElement;
+    if(!e||e.closest('#editor,#menu,script,style'))continue;
+    const t=tn.textContent.trim();
+    if(t&&/[\u4e00-\u9fff]/.test(t))nodes.push([tn,t])}
   for(const [e,t] of nodes){
-    if(cache[t]){e.textContent=cache[t];continue}
+    if(cache[t]){e.textContent=e.textContent.replace(t,cache[t]);continue}
     try{
       const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t.slice(0,450))+'&langpair=zh-TW|en');
       const j=await r.json();const out=j&&j.responseData&&j.responseData.translatedText;
-      if(out&&out!==t){cache[t]=out;e.textContent=out}
+      if(out&&out!==t){cache[t]=out;e.textContent=e.textContent.replace(t,out)}
     }catch(err){}
   }
   localStorage.setItem('trCache',JSON.stringify(cache));
