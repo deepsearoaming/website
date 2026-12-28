@@ -70,6 +70,18 @@ section.page.active{animation:popIn .45s ease both}
  border:1.5px solid rgba(143,216,210,.55);animation:rise linear infinite}
 .wrap{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.bubble{display:none}}
+
+/* 作品輪播 */
+.carousel{position:relative;overflow:hidden;border-radius:14px;margin-bottom:12px;background:#fff}
+.carousel-track{display:flex;transition:transform .55s ease}
+.carousel-slide{min-width:100%;display:flex;align-items:center;justify-content:center}
+.carousel-slide img{width:100%;height:320px;object-fit:contain;margin:0;border-radius:0}
+.car-btn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;
+ border:2px solid var(--yellow);background:rgba(255,255,255,.9);color:var(--ink);font-size:18px;cursor:pointer;z-index:2}
+.car-prev{left:8px}.car-next{right:8px}
+.car-dots{display:flex;gap:6px;justify-content:center;padding:8px 0 2px}
+.car-dot{width:9px;height:9px;border-radius:50%;border:none;background:#e5d9b0;cursor:pointer;padding:0}
+.car-dot.on{background:#c99a2e}
 </style>
 </head>
 <body>
@@ -96,7 +108,7 @@ section.page.active{animation:popIn .45s ease both}
 <label>關於我</label><textarea id="f-about"></textarea>
 <label>社交平台（名稱／連結）</label><div id="f-social"></div>
 <button class="btn small" id="add-social" type="button">＋加社交平台</button>
-<label>作品（標題／說明／圖片路徑）</label><div id="f-works"></div>
+<label>作品（標題／說明／圖片路徑，多張用逗號分開，會自動輪播）</label><div id="f-works"></div>
 <button class="btn small" id="add-work" type="button">＋加作品</button>
 <label>上載圖片到 images 資料夾</label>
 <input type="file" id="f-image" accept="image/*">
@@ -154,14 +166,49 @@ const REPO='deepsearoaming/website';
 let content=null;
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+
+let carTimers=[];
+function carousel(imgs,title){
+  const box=el('div',null,'carousel'),track=el('div',null,'carousel-track');
+  imgs.forEach(src=>{const sl=el('div',null,'carousel-slide');
+    const img=document.createElement('img');img.src=src;img.alt=title||'';img.loading='lazy';
+    sl.appendChild(img);track.appendChild(sl)});
+  box.appendChild(track);
+  if(imgs.length<2)return box;
+  let i=0;const dots=el('div',null,'car-dots');
+  const go=n=>{i=(n+imgs.length)%imgs.length;track.style.transform='translateX(-'+i*100+'%)';
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i))};
+  imgs.forEach((_,k)=>{const d=el('button',null,'car-dot');d.type='button';
+    d.setAttribute('aria-label','第'+(k+1)+'張');d.onclick=()=>{go(k);restart()};dots.appendChild(d)});
+  const prev=el('button','‹','car-btn car-prev'),next=el('button','›','car-btn car-next');
+  prev.type=next.type='button';
+  prev.onclick=()=>{go(i-1);restart()};next.onclick=()=>{go(i+1);restart()};
+  box.append(prev,next,dots);go(0);
+  let timer=null;
+  const restart=()=>{clearInterval(timer);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      timer=setInterval(()=>go(i+1),3000)};
+  carTimers.push(()=>clearInterval(timer));
+  box.addEventListener('pointerenter',()=>clearInterval(timer));
+  box.addEventListener('pointerleave',restart);
+  let startX=null;
+  box.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;clearInterval(timer)},{passive:true});
+  box.addEventListener('touchend',e=>{if(startX===null)return;
+    const dx=e.changedTouches[0].clientX-startX;
+    if(Math.abs(dx)>40)go(i+(dx<0?1:-1));startX=null;restart()},{passive:true});
+  restart();
+  return box;
+}
 function render(c){
+  carTimers.forEach(fn=>fn());carTimers=[];
   $('tagline').textContent=c.tagline||'';
   $('aboutText').textContent=c.about||'';
   const sl=$('socialList');sl.innerHTML='';
   (c.social||[]).forEach(s=>{const a=el('a',s.label);a.href=s.url;a.target='_blank';a.rel='noopener';sl.appendChild(a)});
   const wl=$('worksList');wl.innerHTML='';
   (c.works||[]).forEach(w=>{const d=el('div',null,'work');
-    if(w.image){const img=document.createElement('img');img.src=w.image;img.alt=w.title||'';d.appendChild(img)}
+    const imgs=[].concat(w.images||w.image||[]).flatMap(x=>String(x).split(',')).map(x=>x.trim()).filter(Boolean);
+    if(imgs.length)d.appendChild(carousel(imgs,w.title));
     d.appendChild(el('h3',w.title));d.appendChild(el('p',w.note,'muted'));wl.appendChild(d)});
   $('evName').textContent=c.event.name;$('evBooth').textContent=c.event.booth;
   $('evBoothName').textContent=c.event.boothName;$('evDate').textContent=c.event.date;
@@ -186,7 +233,7 @@ function fillEditor(c){
   const fs=$('f-social');fs.innerHTML='';
   (c.social||[]).forEach(s=>fs.appendChild(rowInputs([s.label,s.url],['名稱','連結'])));
   const fw=$('f-works');fw.innerHTML='';
-  (c.works||[]).forEach(w=>fw.appendChild(rowInputs([w.title,w.note,w.image],['標題','說明','images/圖名.jpg'])));
+  (c.works||[]).forEach(w=>fw.appendChild(rowInputs([w.title,w.note,[].concat(w.images||w.image||[]).join(',')],['標題','說明','圖片路徑，多張用逗號分開'])));
   $('f-ev-name').value=c.event.name;$('f-ev-date').value=c.event.date;$('f-ev-venue').value=c.event.venue;
   $('f-ev-booth').value=c.event.booth;$('f-ev-boothName').value=c.event.boothName;$('f-ev-note').value=c.event.note;
   $('f-mail-title').value=c.mail.title;$('f-mail-body').value=c.mail.body;
@@ -196,7 +243,7 @@ function readEditor(){
   const rows=id=>[...$(id).querySelectorAll('.row')].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim()));
   return {tagline:$('f-tagline').value.trim(),about:$('f-about').value,
     social:rows('f-social').filter(r=>r[0]&&r[1]).map(r=>({label:r[0],url:r[1]})),
-    works:rows('f-works').filter(r=>r[0]).map(r=>({title:r[0],note:r[1],image:r[2]})),
+    works:rows('f-works').filter(r=>r[0]).map(r=>({title:r[0],note:r[1],images:r[2].split(',').map(x=>x.trim()).filter(Boolean)})),
     event:{name:$('f-ev-name').value,date:$('f-ev-date').value,venue:$('f-ev-venue').value,
       booth:$('f-ev-booth').value,boothName:$('f-ev-boothName').value,note:$('f-ev-note').value},
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value}};
@@ -204,7 +251,7 @@ function readEditor(){
 $('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
 $('btn-close').onclick=()=>$('editor').classList.remove('open');
 $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
-$('add-work').onclick=()=>$('f-works').appendChild(rowInputs(['','',''],['標題','說明','images/圖名.jpg']));
+$('add-work').onclick=()=>$('f-works').appendChild(rowInputs(['','',''],['標題','說明','圖片路徑，多張用逗號分開']));
 $('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（未儲存，客人仲未睇到）'};
 $('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
 function token(){const t=$('f-token').value.trim();if(t)localStorage.setItem('gh-token',t);return t}
@@ -238,7 +285,7 @@ $('f-image').addEventListener('change',async e=>{
     await gh('/contents/images/'+name,{method:'PUT',body:JSON.stringify({
       message:'Upload image '+name,content:btoa(bin),branch:'main'})});
     const rows=$('f-works').querySelectorAll('.row');
-    if(rows.length)rows[rows.length-1].querySelectorAll('input')[2].value='images/'+name;
+    if(rows.length){const inp=rows[rows.length-1].querySelectorAll('input')[2];inp.value=(inp.value.trim()?inp.value.trim()+',':'')+'images/'+name}
     st.textContent='圖片上載成功，路徑已填入最後一件作品。記得撳「儲存到網站」。';
   }catch(err){st.textContent='上載失敗：'+err.message}
 });
