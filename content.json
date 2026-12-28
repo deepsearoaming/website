@@ -324,6 +324,37 @@
           "title": ""
         }
       ]
+    },
+    {
+      "title": "W×S餅乾毛絨襟章",
+      "note": "",
+      "price": "15",
+      "status": "販售中",
+      "ip": "Project SEKAI",
+      "type": "襟章",
+      "variants": [
+        "天馬司",
+        "鳳笑夢",
+        "草薙寧寧",
+        "神代類"
+      ],
+      "variantStock": {
+        "天馬司": "10",
+        "鳳笑夢": "10",
+        "草薙寧寧": "10",
+        "神代類": "10"
+      },
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "bundleQty": "2",
+      "bundlePrice": "25",
+      "images": [
+        {
+          "src": "images/1798485560924-74171.jpg",
+          "title": ""
+        }
+      ]
     }
   ],
   "mail": {
