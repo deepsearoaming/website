@@ -243,6 +243,13 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 #loader .now{font-size:clamp(20px,6vw,30px);letter-spacing:.16em;text-indent:.16em;
  white-space:nowrap;text-align:center;width:100%}
 #loader .name,#loader .tip{text-align:center}
+
+/* 編輯分區 */
+.ed-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.ed-tabs button{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--blue);
+ background:#fff;color:#2f7f96;border-radius:999px;padding:7px 16px}
+.ed-tabs button.on{background:var(--blue);color:#fff}
+.ed-sec{display:none}.ed-sec.on{display:block}
 </style>
 </head>
 <body>
@@ -295,6 +302,13 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 <label>GitHub Token</label>
 <input type="password" id="f-token" placeholder="github_pat_..." autocomplete="off">
 <p class="hint">第一次用要開 token：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token，只揀 <b>website</b> repo，Permissions 入面 Contents 揀 Read and write。</p>
+<div class="ed-tabs">
+<button type="button" data-sec="basic" class="on">基本</button>
+<button type="button" data-sec="works">作品</button>
+<button type="button" data-sec="event">活動</button>
+<button type="button" data-sec="commission">委託</button>
+<button type="button" data-sec="shop">通販／商店</button></div>
+<div class="ed-sec on" data-sec="basic">
 <label>頭像</label>
 <img id="avatarThumb" alt="">
 <div class="row"><button class="btn small" id="btn-avatar" type="button">⬆ 上載頭像</button>
@@ -306,16 +320,16 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 <label>關於我圖片</label><div id="f-about-imgs"></div>
 <label>社交平台（名稱／連結）</label><div id="f-social"></div>
 <button class="btn small" id="add-social" type="button">＋加社交平台</button>
-<label>作品（每個 IP 一格，多張圖會自動輪播）</label><div id="f-works"></div>
+</div><div class="ed-sec" data-sec="works"><label>作品（每個 IP 一格，多張圖會自動輪播）</label><div id="f-works"></div>
 <button class="btn small" id="add-work" type="button">＋加作品</button>
 <p class="hint">每件作品下面有「上載圖片」掣，可以一次揀多張；上載完會即刻顯示縮圖，撳縮圖右上角 ✕ 可以刪走嗰張。</p>
-<label>活動名稱</label><input type="text" id="f-ev-name">
+</div><div class="ed-sec" data-sec="event"><label>活動名稱</label><input type="text" id="f-ev-name">
 <label>日期</label><input type="text" id="f-ev-date">
 <label>地點</label><input type="text" id="f-ev-venue">
 <label>攤位編號</label><input type="text" id="f-ev-booth">
 <label>攤位名</label><input type="text" id="f-ev-boothName">
 <label>活動備註</label><input type="text" id="f-ev-note">
-<label>委託狀態</label>
+</div><div class="ed-sec" data-sec="commission"><label>委託狀態</label>
 <select id="f-com-status" style="width:100%;font:inherit;padding:9px 12px;border:2px solid #e5d9b0;border-radius:12px;background:#fffdf4;color:var(--ink)">
 <option value="開放中">🟢 開放中</option>
 <option value="暫停接單">🔴 暫停接單</option>
@@ -329,11 +343,12 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 <label>委託注意事項</label><textarea id="f-com-terms"></textarea>
 <label>委託項目（每個項目一格，可上載多張範例圖）</label><div id="f-com-items"></div>
 <button class="btn small" id="add-com-item" type="button">＋加委託項目</button>
-<label>通販標題</label><input type="text" id="f-mail-title">
+</div><div class="ed-sec" data-sec="shop"><label>通販標題</label><input type="text" id="f-mail-title">
 <label>通販內容</label><textarea id="f-mail-body"></textarea>
 <label>通販表單連結</label><input type="url" id="f-mail-link">
 <label>出攤商品（每件一格，可上載多張圖）</label><div id="f-products"></div>
 <button class="btn small" id="add-product" type="button">＋加商品</button>
+</div>
 <p id="editStatus"></p>
 <div class="row" style="flex-wrap:wrap">
 <button class="btn" id="btn-preview" type="button">預覽</button>
@@ -753,6 +768,11 @@ $('f-avatar').addEventListener('change',async e=>{
     st.textContent='頭像上載成功！記得撳「儲存到網站」。';
   }catch(err){st.textContent='上載失敗：'+err.message}
   e.target.value='';
+});
+
+document.querySelectorAll('.ed-tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.ed-tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.ed-sec').forEach(x=>x.classList.toggle('on',x.dataset.sec===b.dataset.sec));
 });
 $('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
 $('btn-close').onclick=()=>$('editor').classList.remove('open');
