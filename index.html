@@ -921,6 +921,7 @@ function showPage(id){
   $('pageTitle').textContent=(typeof LANG!=='undefined'&&LANG==='en')?headsEn[id]:h[0];$('pageEn').textContent=h[1];
   $('tagline').textContent=h[2]===null?(content?content.tagline||'':''):h[2];
   $('avatar').style.display=(id==='about'&&content&&content.avatar)?'block':'none';
+  if(typeof LANG!=='undefined'&&LANG==='en'){applyLang();autoTranslate()}
 }
 /* 編輯器 */
 function rowInputs(values,placeholders){
