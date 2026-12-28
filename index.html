@@ -74,7 +74,8 @@ section.page.active{animation:popIn .45s ease both}
 /* 作品輪播 */
 .carousel{position:relative;overflow:hidden;border-radius:14px;margin-bottom:12px;background:#fff}
 .carousel-track{display:flex;transition:transform .55s ease}
-.carousel-slide{min-width:100%;display:flex;align-items:flex-start;justify-content:center}
+.carousel-slide{min-width:100%;display:flex;align-items:center;justify-content:center}
+.slide-inner{position:relative;width:100%}
 .carousel-slide img{width:100%;height:auto;max-height:440px;object-fit:contain;margin:0;border-radius:0}
 .car-btn{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;
  border:1.5px solid rgba(201,154,46,.6);background:rgba(255,255,255,.5);color:rgba(74,59,34,.75);font-size:16px;cursor:pointer;z-index:2;padding:0}
@@ -259,9 +260,11 @@ function carousel(imgs,title){
   const box=el('div',null,'carousel'),track=el('div',null,'carousel-track');
   imgs.forEach((im,k)=>{const sl=el('div',null,'carousel-slide');
     const img=document.createElement('img');img.src=im.src;img.alt=im.title||title||'';img.loading='lazy';
-    img.onclick=()=>openLightbox(imgs,k,title);sl.appendChild(img);
+    img.onclick=()=>openLightbox(imgs,k,title);
+    const inner=el('div',null,'slide-inner');inner.appendChild(img);
     const cap=[im.title,im.year].filter(Boolean).join(' · ');
-    if(cap)sl.appendChild(el('div',cap,'slide-cap'));
+    if(cap)inner.appendChild(el('div',cap,'slide-cap'));
+    sl.appendChild(inner);
     track.appendChild(sl)});
   box.appendChild(track);
   if(imgs.length<2)return box;
