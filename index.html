@@ -240,15 +240,6 @@ $('f-image').addEventListener('change',async e=>{
 /* 泡泡同捲動浮現 */
 (function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  for(let i=0;i<14;i++){
-    const b=document.createElement('span');b.className='bubble';
-    const size=8+Math.random()*26;
-    b.style.width=b.style.height=size+'px';
-    b.style.left=Math.random()*100+'vw';
-    b.style.animationDuration=(11+Math.random()*14)+'s';
-    b.style.animationDelay=(-Math.random()*20)+'s';
-    document.body.appendChild(b);
-  }
   const io=new IntersectionObserver(es=>es.forEach(e=>{
     if(e.isIntersecting){e.target.classList.add('shown');io.unobserve(e.target)}
   }),{threshold:.12});
