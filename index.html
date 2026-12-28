@@ -368,6 +368,11 @@ footer{margin-top:56px}
 #aboutImgs .carousel-slide img{max-height:240px}
 
 .fold-head .mv{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid #a8d8e6;background:#fff;color:#1f7a94;font-size:16px;line-height:1}
+
+.new-badge{position:absolute;top:8px;right:8px;background:#e5484d;color:#fff;font-weight:900;
+ font-size:13px;padding:3px 12px;border-radius:999px;z-index:3;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#shopList .work,#productList .work{position:relative}
+#detailBody{position:relative}
 </style>
 </head>
 <body class="page-about">
@@ -597,6 +602,7 @@ function renderWorks(c){
     let imgs=normImgs(w.images||w.image);
     const d=el('div',null,'work');
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
+    if(w.isNew)d.appendChild(el('span','新品','new-badge'));
     d.appendChild(el('h3',w.title));d.appendChild(el('p',w.note,'muted'));wl.appendChild(d)});
   if(!wl.children.length)wl.appendChild(el('p','冇符合嘅作品','muted'));
 }
@@ -625,6 +631,7 @@ function renderShop(c){
     const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
     const imgs=normImgs(w.images||w.image);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
+    if(w.isNew)d.appendChild(el('span','新品','new-badge'));
     const h3=el('h3',w.title);
     if(w.type){const c=el('span',' '+w.type,'cat');h3.appendChild(c)}
     d.appendChild(h3);
@@ -677,6 +684,7 @@ function openDetail(c,i){
   const w=c.products[i],box=$('detailBody');box.innerHTML='';
   const imgs=normImgs(w.images||w.image);
   if(imgs.length)box.appendChild(carousel(imgs,w.title));
+  if(w.isNew)box.appendChild(el('span','新品','new-badge'));
   const crumb=[w.ip,w.type].filter(Boolean).join('  ›  ');
   if(crumb)box.appendChild(el('p',crumb,'cat'));
   if(w.status)box.appendChild(el('span',w.status,'badge'));
@@ -738,6 +746,7 @@ function render(c){
   (c.products||[]).forEach((w,i)=>{const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
     const imgs=normImgs(w.images||w.image);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
+    if(w.isNew)d.appendChild(el('span','新品','new-badge'));
     const h3=el('h3',w.title);
     if(w.type)h3.appendChild(el('span',' '+w.type,'cat'));
     d.appendChild(h3);
@@ -758,6 +767,7 @@ function render(c){
   (com.items||[]).forEach(w=>{const d=el('div',null,'work');
     const imgs=normImgs(w.images||w.image);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
+    if(w.isNew)d.appendChild(el('span','新品','new-badge'));
     d.appendChild(el('h3',w.title));
     if(w.price){const p=el('p',null);const b=el('span',w.price,'badge');p.appendChild(b);d.appendChild(p)}
     d.appendChild(el('p',w.note,'muted'));ci.appendChild(d)});
@@ -870,7 +880,10 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       const stock=document.createElement('input');stock.type='number';stock.className='w-stock';
       stock.placeholder='庫存（留空=不限）';stock.min='0';
       stock.value=(w.stock==null?'':w.stock);
-      r4.append(vars,stock);body.appendChild(r4)}}
+      const newLab=el('label',null);newLab.style.cssText='display:flex;align-items:center;gap:6px;font-weight:800;white-space:nowrap';
+      const newChk=document.createElement('input');newChk.type='checkbox';newChk.className='w-new';
+      newChk.checked=!!w.isNew;newLab.append(newChk,document.createTextNode('新品'));
+      r4.append(vars,stock,newLab);body.appendChild(r4)}}
   const thumbs=el('div',null,'thumbs');body.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
@@ -1015,6 +1028,7 @@ function readEditor(){
       type:(b.querySelector('.w-type')||{}).value?b.querySelector('.w-type').value.trim():'',
       variants:((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean),
       stock:((b.querySelector('.w-stock')||{}).value||'').trim(),
+      isNew:!!(b.querySelector('.w-new')||{}).checked,
       images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value,link:$('f-mail-link').value.trim()}};
 }
