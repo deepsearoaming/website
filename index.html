@@ -818,6 +818,7 @@ function openDetail(c,i,from){
     const k=cartKey(i,selVar);cart[k]=(cart[k]||0)+1;sync();renderCart(c)};
   sync();
   if(from!=='booth'){row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row)}
+  $('cartCard').style.display=(from==='booth'?'none':'');
   showPage('detail');
   scrollTo(0,0);
 }
