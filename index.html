@@ -326,6 +326,11 @@ body:not(.page-about) header h1{margin-left:-22px}
 footer{margin-top:90px}
 
 body:not(.page-about) header h1{margin-left:-44px}
+
+.work-edit .fold-head{display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 2px;font-weight:800}
+.work-edit .fold-head .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.work-edit.folded .fold-body{display:none}
+#prodSearch{width:100%;padding:10px 14px;border:2px solid #e5d9b0;border-radius:999px;font:inherit;margin-bottom:10px;box-sizing:border-box}
 </style>
 </head>
 <body class="page-about">
@@ -422,7 +427,7 @@ body:not(.page-about) header h1{margin-left:-44px}
 <label>通販表單連結</label><input type="url" id="f-mail-link">
 </div><div class="ed-sec" data-sec="shop"><label>商店商品（每件一格，可上載多張圖）</label>
 <datalist id="ipList"><option value="VOCALOID"><option value="Project SEKAI"><option value="Alien Stage"><option value="星光少女"><option value="槍彈辯駁"><option value="我推的孩子"><option value="原創"></datalist>
-<datalist id="typeList"><option value="立牌"><option value="掛件"><option value="小卡"><option value="明信片"><option value="貼紙"><option value="襟章"><option value="飯友"><option value="鍵帽"><option value="亞克力磚"></datalist><div id="f-products"></div>
+<datalist id="typeList"><option value="立牌"><option value="掛件"><option value="小卡"><option value="明信片"><option value="貼紙"><option value="襟章"><option value="飯友"><option value="鍵帽"><option value="亞克力磚"></datalist><input type="text" id="prodSearch" placeholder="搜尋商品（名稱／IP／種類）"><div id="f-products"></div>
 <button class="btn small" id="add-product" type="button">＋加商品</button>
 </div>
 <p id="editStatus"></p>
@@ -714,6 +719,18 @@ function rowInputs(values,placeholders){
 
 function workRow(w,titlePh,notePh,showPrice,showStatus){
   const box=el('div',null,'work-edit');
+  let body=box;
+  if(showStatus){
+    box.classList.add('folded');
+    const head=el('div',null,'fold-head');
+    const arrow=el('span','▶');
+    const fname=el('span',(w.title||'（新商品）')+(w.type?' · '+w.type:'')+(w.price?' · '+w.price:''),'fname');
+    head.append(arrow,fname);
+    head.onclick=()=>{box.classList.toggle('folded');
+      arrow.textContent=box.classList.contains('folded')?'▶':'▼'};
+    box.appendChild(head);
+    body=el('div',null,'fold-body');box.appendChild(body);
+  }
   const imgs=normImgs(w.images||w.image);
   box.dataset.images=JSON.stringify(imgs);
   const r1=el('div',null,'row');
@@ -726,7 +743,7 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
   upBtn.onclick=()=>{const p=box.previousElementSibling;if(p)box.parentNode.insertBefore(box,p)};
   const dnBtn=el('button','↓','btn small');dnBtn.type='button';dnBtn.title='下移';
   dnBtn.onclick=()=>{const n=box.nextElementSibling;if(n)box.parentNode.insertBefore(n,box)};
-  r1.append(title,note,upBtn,dnBtn,del);box.appendChild(r1);
+  r1.append(title,note,upBtn,dnBtn,del);body.appendChild(r1);
   if(showPrice){const r2=el('div',null,'row');
     const price=document.createElement('input');price.type='text';price.className='w-price';
     price.value=w.price||'';price.placeholder='價錢（例如 HK$150 起）';
@@ -734,14 +751,14 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       sel.style.cssText='font:inherit;padding:8px;border:2px solid #e5d9b0;border-radius:12px;background:#fffdf4';
       ['販售中','少量','售完','預訂'].forEach(v=>{const o=document.createElement('option');o.value=o.textContent=v;sel.appendChild(o)});
       sel.value=w.status||'販售中';r2.appendChild(sel)}
-    r2.appendChild(price);box.appendChild(r2);
+    r2.appendChild(price);body.appendChild(r2);
     if(showStatus){const r3=el('div',null,'row');
       const ip=document.createElement('input');ip.type='text';ip.className='w-ip';
       ip.placeholder='IP（例如 VOCALOID）';ip.value=w.ip||'';ip.setAttribute('list','ipList');
       const tp=document.createElement('input');tp.type='text';tp.className='w-type';
       tp.placeholder='製品種類（例如 立牌）';tp.value=w.type||'';tp.setAttribute('list','typeList');
-      r3.append(ip,tp);box.appendChild(r3)}}
-  const thumbs=el('div',null,'thumbs');box.appendChild(thumbs);
+      r3.append(ip,tp);body.appendChild(r3)}}
+  const thumbs=el('div',null,'thumbs');body.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
     JSON.parse(box.dataset.images).forEach((im,k)=>{
@@ -779,7 +796,7 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
     }catch(err){st.textContent='上載失敗：'+err.message}
     file.value='';
   };
-  box.append(up,file);
+  body.append(up,file);
   return box;
 }
 
@@ -909,7 +926,14 @@ $('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollI
 $('btn-close').onclick=()=>$('editor').classList.remove('open');
 $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
 $('add-com-item').onclick=()=>$('f-com-items').appendChild(workRow({title:'',note:'',images:[]},'項目名稱（例如 Q版頭像）','說明',true));
-$('add-product').onclick=()=>$('f-products').appendChild(workRow({title:'',note:'',images:[]},'商品名稱','說明',true,true));
+$('prodSearch').addEventListener('input',e=>{
+  const q=e.target.value.trim();
+  [...$('f-products').querySelectorAll('.work-edit')].forEach(b=>{
+    const t=[b.querySelector('.w-title'),b.querySelector('.w-ip'),b.querySelector('.w-type')]
+      .map(i=>i?i.value:'').join(' ');
+    b.style.display=(!q||t.includes(q))?'':'none'});
+});
+$('add-product').onclick=()=>{const r=workRow({title:'',note:'',images:[]},'商品名稱','說明',true,true);r.classList.remove('folded');$('f-products').appendChild(r);r.scrollIntoView({behavior:'smooth',block:'center'})};
 $('add-work').onclick=()=>$('f-works').appendChild(workRow({title:'',note:'',images:[]}));
 $('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（未儲存，客人仲未睇到）'};
 $('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
