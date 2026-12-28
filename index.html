@@ -486,11 +486,8 @@ function lbShow(){ $('lbImg').src=lbImgs[lbIndex].src;$('lbCap').textContent=[lb
   const multi=lbImgs.length>1;
   $('lbPrev').style.display=$('lbNext').style.display=multi?'':'none'; }
 function openLightbox(imgs,i,title){ lbImgs=imgs;lbIndex=i;
-  $('lbImg').alt=title||'';lbShow();$('lightbox').classList.add('open');
-  if(document.documentElement.requestFullscreen)
-    document.documentElement.requestFullscreen().catch(()=>{}); }
-function closeLightbox(){ $('lightbox').classList.remove('open');
-  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}); }
+  $('lbImg').alt=title||'';lbShow();$('lightbox').classList.add('open'); }
+function closeLightbox(){ $('lightbox').classList.remove('open'); }
 $('lbClose').onclick=closeLightbox;
 $('lbPrev').onclick=e=>{e.stopPropagation();lbIndex=(lbIndex-1+lbImgs.length)%lbImgs.length;lbShow()};
 $('lbNext').onclick=e=>{e.stopPropagation();lbIndex=(lbIndex+1)%lbImgs.length;lbShow()};
