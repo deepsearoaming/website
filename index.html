@@ -48,6 +48,28 @@ footer button{font:inherit;background:none;border:none;color:var(--muted);cursor
 .btn.primary{background:var(--yellow);color:#fff}.btn.small{padding:4px 14px;font-size:14px}
 #editStatus{font-weight:700;color:#2f7f96;min-height:1.6em}
 .hint{font-size:14px;color:var(--muted)}
+
+/* 動態效果 */
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes drift{from{background-position:0 0}to{background-position:84px 0}}
+@keyframes rise{0%{transform:translateY(0) translateX(0);opacity:0}12%{opacity:.75}88%{opacity:.5}100%{transform:translateY(-105vh) translateX(24px);opacity:0}}
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+h1{animation:floaty 5s ease-in-out infinite}
+.band,.foot-band{animation:drift 14s linear infinite}
+.card{transition:transform .35s ease,box-shadow .35s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(180,150,70,.2)}
+.work{transition:transform .3s ease}.work:hover{transform:translateY(-5px) rotate(-.6deg)}
+.social a,.chip,nav button,.btn{transition:transform .2s ease,background .2s ease}
+.social a:hover,nav button:hover,.btn:hover{transform:translateY(-2px)}
+.chip:hover{transform:translateY(-2px) rotate(-1.5deg)}
+section.page.active{animation:popIn .45s ease both}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.shown{opacity:1;transform:none}
+.bubble{position:fixed;bottom:-40px;border-radius:50%;pointer-events:none;z-index:0;
+ background:radial-gradient(circle at 32% 32%,rgba(255,255,255,.95),rgba(168,221,232,.35) 55%,rgba(143,216,210,.18));
+ border:1.5px solid rgba(143,216,210,.55);animation:rise linear infinite}
+.wrap{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.bubble{display:none}}
 </style>
 </head>
 <body>
@@ -214,6 +236,26 @@ $('f-image').addEventListener('change',async e=>{
     st.textContent='圖片上載成功，路徑已填入最後一件作品。記得撳「儲存到網站」。';
   }catch(err){st.textContent='上載失敗：'+err.message}
 });
+
+/* 泡泡同捲動浮現 */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let i=0;i<14;i++){
+    const b=document.createElement('span');b.className='bubble';
+    const size=8+Math.random()*26;
+    b.style.width=b.style.height=size+'px';
+    b.style.left=Math.random()*100+'vw';
+    b.style.animationDuration=(11+Math.random()*14)+'s';
+    b.style.animationDelay=(-Math.random()*20)+'s';
+    document.body.appendChild(b);
+  }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('shown');io.unobserve(e.target)}
+  }),{threshold:.12});
+  document.querySelectorAll('.card').forEach((c,i)=>{
+    c.classList.add('reveal');c.style.transitionDelay=(i%3)*0.08+'s';io.observe(c);
+  });
+})();
 </script>
 </body>
 </html>
