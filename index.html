@@ -519,6 +519,12 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 #shopList h3,.booth-products h3,.rel-grid h3{overflow-wrap:break-word}
 #cartDiscount{font-size:14px}
 #shopSearch{display:none}
+
+#toTop{position:fixed;left:16px;bottom:20px;z-index:58;width:48px;height:48px;border-radius:50%;
+ background:#fff;border:2px solid var(--yellow);font-size:20px;display:none}
+.fav-btn{position:absolute;top:6px;right:6px;z-index:3;background:#fff;border-radius:50%;width:34px;height:34px;border:1px solid #eee}
+.fav-btn.on{color:#e5484d}
+#shopSort{margin:6px 0}
 </style>
 </head>
 <body class="page-about">
@@ -673,6 +679,7 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <div id="detailBody"></div></div>
 </section>
 <div id="cartToast">已添加到購物車</div>
+<button id="toTop" type="button">↑</button>
 <button id="cartFab" type="button" aria-label="購物車"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5b4326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg><span class="n" id="cartFabN">0</span></button>
 <div class="card" id="cartCard"><div id="cartBar"><span id="cartSummary">購物車係空嘅</span></div>
 <div class="row"><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
@@ -830,6 +837,9 @@ function renderShop(c){
 
 let toastTimer;function cartToast(){const t=$('cartToast');t.classList.add('show');
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1200)}
+
+addEventListener('scroll',()=>{$('toTop').style.display=scrollY>600?'block':'none'});
+$('toTop').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
   const lines=[];let total=0,count=0;
   (c.products||[]).forEach((w,i)=>{
