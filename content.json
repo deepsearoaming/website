@@ -140,6 +140,7 @@
       "type": "立牌",
       "variants": [],
       "stock": "",
+      "isNew": true,
       "images": [
         {
           "src": "images/1798477615271-74337.jpg",
@@ -156,6 +157,7 @@
       "type": "明信片",
       "variants": [],
       "stock": "",
+      "isNew": true,
       "images": [
         {
           "src": "images/1798477638441-74355.jpg",
@@ -172,6 +174,7 @@
       "type": "方卡",
       "variants": [],
       "stock": "",
+      "isNew": false,
       "images": [
         {
           "src": "images/1798477667527-72248.png",
@@ -188,6 +191,7 @@
       "type": "明信片",
       "variants": [],
       "stock": "",
+      "isNew": false,
       "images": [
         {
           "src": "images/1798480378125-63058.png",
@@ -204,6 +208,7 @@
       "type": "燙金小卡",
       "variants": [],
       "stock": "",
+      "isNew": false,
       "images": [
         {
           "src": "images/1798480404501-74343.png",
@@ -220,6 +225,7 @@
       "type": "燙金小卡",
       "variants": [],
       "stock": "",
+      "isNew": false,
       "images": [
         {
           "src": "images/1798480438861-74342.png",
