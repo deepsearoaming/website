@@ -527,11 +527,14 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 #shopSort{margin:6px 0}
 #aboutImgs .carousel-slide::after{content:none}
 #btn-cart-form{display:none}
+
+#loader .now span{display:inline-block;animation:waveUp 1.2s ease-in-out infinite}
+@keyframes waveUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 </style>
 </head>
 <body class="page-about">
 <script>setTimeout(()=>{const l=document.getElementById("loader");if(l)l.style.display="none"},2000)</script>
-<div id="loader"><div class="now">NOW LOADING<i>.</i><i>.</i><i>.</i></div><div class="bar"><span></span></div></div>
+<div id="loader"><div class="now"><span style="animation-delay:0.0s">N</span><span style="animation-delay:0.08s">O</span><span style="animation-delay:0.16s">W</span> <span style="animation-delay:0.32s">L</span><span style="animation-delay:0.4s">O</span><span style="animation-delay:0.48s">A</span><span style="animation-delay:0.56s">D</span><span style="animation-delay:0.64s">I</span><span style="animation-delay:0.72s">N</span><span style="animation-delay:0.8s">G</span><i>.</i><i>.</i><i>.</i></div><div class="bar"><span></span></div></div>
 
 <div id="lightbox" role="dialog" aria-label="全屏圖片">
 <img id="lbImg" alt="">
