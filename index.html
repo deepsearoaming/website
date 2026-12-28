@@ -1088,7 +1088,7 @@ async function autoTranslate(){
   }
   localStorage.setItem('trCache',JSON.stringify(cache));
 }
-fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c);const pg=location.hash.slice(1);if(['booth','shop','commission'].includes(pg))showPage(pg);else if(pg.startsWith('item-')){const ii=+pg.slice(5);if(c.products[ii])openDetail(c,ii,'shop')}applyLang();autoTranslate()})
+fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;try{render(c)}catch(e){document.getElementById('aboutText').textContent='載入錯誤：'+e.message}fillEditor(c);const pg=location.hash.slice(1);if(['booth','shop','commission'].includes(pg))showPage(pg);else if(pg.startsWith('item-')){const ii=+pg.slice(5);if(c.products[ii])openDetail(c,ii,'shop')}applyLang();autoTranslate()})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
 const pageHeads={
   about:['深海漫遊','Deepsearoaming',null],
