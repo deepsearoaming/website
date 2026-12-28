@@ -204,6 +204,16 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
  animation:waveMove 7s linear infinite}
 .foot-band .edge-wave{bottom:auto;top:-1px;transform:scaleY(-1)}
 @media (prefers-reduced-motion:reduce){.edge-wave{animation:none}}
+
+/* 裁剪 */
+#cropper{position:fixed;inset:0;z-index:150;background:rgba(30,22,8,.92);display:none;
+ flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+#cropper.open{display:flex}
+#cropCanvas{background:#fff;border-radius:14px;touch-action:none;max-width:92vw}
+#cropper .row{justify-content:center;flex-wrap:wrap}
+#cropper label{color:#fff;font-weight:800}
+#cropper select{font:inherit;padding:7px 12px;border-radius:10px;border:none}
+#cropZoom{width:min(320px,70vw)}
 </style>
 </head>
 <body>
@@ -215,6 +225,17 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <button id="lbClose" type="button" aria-label="關閉">✕</button>
 <button id="lbPrev" class="lb-btn" type="button" aria-label="上一張">‹</button>
 <button id="lbNext" class="lb-btn" type="button" aria-label="下一張">›</button>
+</div>
+
+<div id="cropper" role="dialog" aria-label="裁剪圖片">
+<canvas id="cropCanvas" width="360" height="360"></canvas>
+<div class="row"><label>比例</label>
+<select id="cropRatio"><option value="0">自由（原比例）</option><option value="1">1:1</option>
+<option value="1.333">4:3</option><option value="0.75">3:4</option><option value="1.778">16:9</option></select>
+<label>放大</label><input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1"></div>
+<div class="row"><button class="btn primary" id="cropOk" type="button">裁剪並上載</button>
+<button class="btn" id="cropSkip" type="button">用原圖</button>
+<button class="btn" id="cropCancel" type="button">取消</button></div>
 </div>
 <div class="band"><svg class="edge-wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0,20 C100,40 200,0 300,20 C400,40 500,0 600,20 C700,40 800,0 900,20 C1000,40 1100,0 1200,20 L1200,40 L0,40 Z" fill="#fff9e8"/>
@@ -535,7 +556,50 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
   box.append(up,file);
   return box;
 }
-async function uploadImage(file){
+
+/* 上載前裁剪 */
+function cropImage(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const cv=$('cropCanvas'),ctx=cv.getContext('2d');
+      let ratio=0,zoom=1,ox=0,oy=0,drag=null;
+      const size=()=>{const w=Math.min(420,innerWidth*0.92);
+        cv.width=w;cv.height=ratio?w/ratio:Math.min(w*img.height/img.width,innerHeight*0.55)};
+      const draw=()=>{
+        size();
+        const scale=Math.max(cv.width/img.width,cv.height/img.height)*zoom;
+        const dw=img.width*scale,dh=img.height*scale;
+        ox=Math.min(0,Math.max(cv.width-dw,ox));oy=Math.min(0,Math.max(cv.height-dh,oy));
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+        ctx.drawImage(img,ox,oy,dw,dh);
+        cv._crop={scale,ox,oy};
+      };
+      $('cropRatio').value='0';$('cropZoom').value='1';ratio=0;zoom=1;ox=oy=0;draw();
+      $('cropper').classList.add('open');
+      $('cropRatio').onchange=e=>{ratio=parseFloat(e.target.value);ox=oy=0;draw()};
+      $('cropZoom').oninput=e=>{zoom=parseFloat(e.target.value);draw()};
+      cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId)};
+      cv.onpointermove=e=>{if(!drag)return;ox=drag.ox+e.clientX-drag.x;oy=drag.oy+e.clientY-drag.y;draw()};
+      cv.onpointerup=()=>drag=null;
+      const close=v=>{$('cropper').classList.remove('open');URL.revokeObjectURL(url);
+        if(v===null)reject(new Error('已取消'));else resolve(v)};
+      $('cropCancel').onclick=()=>close(null);
+      $('cropSkip').onclick=()=>close(file);
+      $('cropOk').onclick=()=>{
+        const {scale,ox:cx,oy:cy}=cv._crop;
+        const out=document.createElement('canvas');
+        out.width=Math.round(cv.width/scale);out.height=Math.round(cv.height/scale);
+        out.getContext('2d').drawImage(img,-cx/scale,-cy/scale,out.width,out.height,0,0,out.width,out.height);
+        out.toBlob(b=>close(new File([b],file.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'})),'image/jpeg',0.92);
+      };
+    };
+    img.onerror=()=>reject(new Error('圖片讀取失敗'));
+    img.src=url;
+  });
+}
+async function uploadImage(origFile){
+  const file=await cropImage(origFile);
   const buf=await file.arrayBuffer();
   let bin='';const bytes=new Uint8Array(buf);
   for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
