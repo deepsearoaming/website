@@ -345,7 +345,7 @@ footer{margin-top:170px}
 footer{margin-top:270px}
 
 .work-edit.dragging{opacity:.85;box-shadow:0 10px 24px rgba(0,0,0,.18);position:relative;z-index:5}
-.work-edit .fold-head{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.work-edit .fold-head{touch-action:none;user-select:none;-webkit-user-select:none}
 
 footer{margin-top:390px}
 
@@ -788,6 +788,7 @@ function enableDrag(box,handle){
   let timer=null,dragging=false,startY=0;
   handle.addEventListener('pointerdown',e=>{
     startY=e.clientY;
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
     timer=setTimeout(()=>{dragging=true;box.classList.add('dragging');
       if(navigator.vibrate)navigator.vibrate(30)},400);
   });
