@@ -143,6 +143,8 @@
       "stock": "",
       "isNew": true,
       "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
       "images": [
         {
           "src": "images/1798477615271-74337.jpg",
@@ -162,6 +164,8 @@
       "stock": "",
       "isNew": true,
       "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
       "images": [
         {
           "src": "images/1798477638441-74355.jpg",
@@ -181,6 +185,8 @@
       "stock": "",
       "isNew": false,
       "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
       "images": [
         {
           "src": "images/1798477667527-72248.png",
@@ -200,6 +206,8 @@
       "stock": "",
       "isNew": false,
       "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
       "images": [
         {
           "src": "images/1798484794953-74344.jpg",
@@ -219,6 +227,8 @@
       "stock": "",
       "isNew": false,
       "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
       "images": [
         {
           "src": "images/1798480404501-74343.png",
@@ -238,6 +248,8 @@
       "stock": "",
       "isNew": false,
       "addOn": "",
+      "bundleQty": "",
+      "bundlePrice": "",
       "images": [
         {
           "src": "images/1798480438861-74342.png",
@@ -275,6 +287,8 @@
       "stock": "",
       "isNew": true,
       "addOn": "20",
+      "bundleQty": "",
+      "bundlePrice": "",
       "images": [
         {
           "src": "images/1798482710120-74339.jpg",
@@ -302,6 +316,8 @@
       "stock": "",
       "isNew": false,
       "addOn": "",
+      "bundleQty": "3",
+      "bundlePrice": "50",
       "images": [
         {
           "src": "images/1798484860803-72227.jpg",
