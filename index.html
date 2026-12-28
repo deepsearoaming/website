@@ -414,6 +414,10 @@ footer{margin-top:56px}
 
 .var-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .var-row button{padding:6px 8px;font-size:14px}
+
+.cart-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed #eee}
+.cart-row img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+.cart-row .ct{flex:1;text-align:left}
 </style>
 </head>
 <body class="page-about">
@@ -559,7 +563,7 @@ footer{margin-top:56px}
 <div id="cartBar"><span id="cartSummary">購物車係空嘅</span>
 <span><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
 <button class="btn" id="btn-cart-clear" type="button">清空</button></span></div>
-<p id="cartList" class="muted"></p></div>
+<div id="cartList" class="muted"></div></div>
 </section>
 
 <section id="detail" class="page">
@@ -713,12 +717,22 @@ function renderCart(c){
       total+=priceNum(w.price)*q;count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
-  $('cartList').textContent=lines.join('\n');
-  $('cartList').dataset.total=total;
+  const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
+  (c.products||[]).forEach((w,i)=>{
+    Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
+      const q=cart[k];if(!q)return;const v=k.slice(String(i).length+2);
+      const row=el('div',null,'cart-row');
+      const imgs=normImgs(w.images||w.image);
+      if(imgs.length){const im=document.createElement('img');im.src=imgs[0].src;im.alt='';row.appendChild(im)}
+      row.appendChild(el('span',w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':''),'ct'));
+      row.appendChild(el('span','× '+q));
+      if(w.price)row.appendChild(el('span',priceText(w.price)));
+      cl.appendChild(row)})});
+  cl.dataset.total=total;
 }
 $('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
 $('btn-cart-copy').onclick=async()=>{
-  const txt=$('cartList').textContent;
+  const txt=$('cartList').dataset.text||'';
   if(!txt){alert('購物車係空嘅');return}
   const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total;
   try{await navigator.clipboard.writeText(order);alert('訂單已複製，私訊我或者填通販表單貼上就得')}
