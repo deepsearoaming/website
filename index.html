@@ -890,7 +890,8 @@ function openDetail(c,i,from){
       if(im.length)d.appendChild(carousel(im,x.title));
       d.appendChild(el('h3',x.title));
       if(x.price)d.appendChild(el('span',priceText(x.price)+priceNote(x),'price-big'));
-      d.onclick=e=>{if(e.target.closest('.car-btn'))return;openDetail(c,j,from)};
+      d.onclick=e=>{e.stopPropagation();if(e.target.closest('.car-btn'))return;openDetail(c,j,from)};
+      d.addEventListener('click',e=>e.stopPropagation(),true);
       g.appendChild(d)});
     box.appendChild(g)}
   showPage('detail');
