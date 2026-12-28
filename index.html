@@ -195,6 +195,15 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
  animation:loadbar 1.15s ease-out forwards}
 @keyframes loadbar{from{width:0}to{width:100%}}
 #loader .tip{font-size:14px;color:var(--muted);letter-spacing:.14em}
+
+/* 條紋保留，邊緣波浪 */
+.band,.foot-band{position:relative;overflow:hidden;border:none;border-radius:0;animation:none;
+ background:repeating-linear-gradient(90deg,#bfe6ef 0 14px,#d8f0e9 14px 28px,#f3ecc9 28px 42px)}
+.band{height:86px}.foot-band{height:86px;transform:none}
+.edge-wave{position:absolute;left:0;bottom:-1px;width:200%;height:34px;display:block;
+ animation:waveMove 7s linear infinite}
+.foot-band .edge-wave{bottom:auto;top:-1px;transform:scaleY(-1)}
+@media (prefers-reduced-motion:reduce){.edge-wave{animation:none}}
 </style>
 </head>
 <body>
@@ -207,10 +216,8 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <button id="lbPrev" class="lb-btn" type="button" aria-label="上一張">‹</button>
 <button id="lbNext" class="lb-btn" type="button" aria-label="下一張">›</button>
 </div>
-<div class="band"><svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0,45 C100,90 200,0 300,45 C400,90 500,0 600,45 C700,90 800,0 900,45 C1000,90 1100,0 1200,45 L1200,90 L0,90 Z" fill="#a8dde8" opacity=".65"/>
-<path d="M0,55 C100,10 200,95 300,55 C400,10 500,95 600,55 C700,10 800,95 900,55 C1000,10 1100,95 1200,55 L1200,90 L0,90 Z" fill="#8fd8d2" opacity=".55"/>
-<path d="M0,68 C100,38 200,92 300,68 C400,38 500,92 600,68 C700,38 800,92 900,68 C1000,38 1100,92 1200,68 L1200,90 L0,90 Z" fill="#f7e3a1" opacity=".7"/>
+<div class="band"><svg class="edge-wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0,20 C100,40 200,0 300,20 C400,40 500,0 600,20 C700,40 800,0 900,20 C1000,40 1100,0 1200,20 L1200,40 L0,40 Z" fill="#fff9e8"/>
 </svg></div>
 <button id="menuBtn" type="button" aria-label="目錄" aria-expanded="false">☰</button>
 <div id="menu" role="menu">
@@ -336,10 +343,8 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <button id="btn-edit" type="button">編輯內容</button>
 </footer>
 </div>
-<div class="foot-band"><svg viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
-<path d="M0,45 C100,90 200,0 300,45 C400,90 500,0 600,45 C700,90 800,0 900,45 C1000,90 1100,0 1200,45 L1200,90 L0,90 Z" fill="#a8dde8" opacity=".65"/>
-<path d="M0,55 C100,10 200,95 300,55 C400,10 500,95 600,55 C700,10 800,95 900,55 C1000,10 1100,95 1200,55 L1200,90 L0,90 Z" fill="#8fd8d2" opacity=".55"/>
-<path d="M0,68 C100,38 200,92 300,68 C400,38 500,92 600,68 C700,38 800,92 900,68 C1000,38 1100,92 1200,68 L1200,90 L0,90 Z" fill="#f7e3a1" opacity=".7"/>
+<div class="foot-band"><svg class="edge-wave" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0,20 C100,40 200,0 300,20 C400,40 500,0 600,20 C700,40 800,0 900,20 C1000,40 1100,0 1200,20 L1200,40 L0,40 Z" fill="#fff9e8"/>
 </svg></div>
 <script>
 const REPO='deepsearoaming/website';
