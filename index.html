@@ -668,6 +668,7 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <section id="shop" class="page">
 <div class="card">
 <input id="shopSearch" type="search" placeholder="🔍 搜尋商品" style="width:100%;margin-bottom:10px">
+<select id="shopSort"><option value="">預設排序</option><option value="new">新品優先</option><option value="low">價錢低至高</option><option value="high">價錢高至低</option><option value="fav">只看收藏</option></select>
 <div class="tabbar" id="ipTabs"></div>
 <div class="tabbar" id="typeTabs"></div>
 <div class="grid" id="shopList"></div>
@@ -786,7 +787,11 @@ const varStock=(w,v)=>{const m=(w.variantStock||{})[v];
 function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
 function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
 let shopIp='',shopType='',shopQ='';
+const favs=new Set(JSON.parse(localStorage.getItem('favs')||'[]'));
+let shopSort='';
+
 $('shopSearch').addEventListener('input',e=>{shopQ=e.target.value.trim().toLowerCase();if(content)renderShop(content)});
+$('shopSort').addEventListener('change',e=>{shopSort=e.target.value;if(content)renderShop(content)});
 function filterTabs(id,values,current,set){
   const box=$(id);box.innerHTML='';
   ['',...values].forEach(v=>{const b=el('button',v||'全部');b.type='button';
@@ -829,7 +834,10 @@ function renderShop(c){
       row.append(minus,num,plus);
     }
     d.appendChild(row);
-    d.onclick=e=>{if(e.target.closest('.qty')||e.target.closest('.car-btn'))return;openDetail(c,i)};
+    const fb=el('button',favs.has(i)?'♥':'♡','fav-btn');fb.type='button';if(favs.has(i))fb.classList.add('on');
+    fb.onclick=e=>{e.stopPropagation();favs.has(i)?favs.delete(i):favs.add(i);localStorage.setItem('favs',JSON.stringify([...favs]));renderShop(c)};
+    d.style.position='relative';d.appendChild(fb);
+    d.onclick=e=>{if(e.target.closest('.qty')||e.target.closest('.car-btn')||e.target.closest('.fav-btn'))return;openDetail(c,i)};
     sl.appendChild(d)});
   if(!(c.products||[]).length)sl.appendChild(el('p','商品整理中','muted'));
   renderCart(c);
@@ -898,6 +906,7 @@ $('btn-cart-copy').onclick=async()=>{
   catch(e){prompt('複製訂單',order)}};
 
 function openDetail(c,i,from){window._detailI=i;window._detailFrom=from;
+  let rec=JSON.parse(localStorage.getItem('recent')||'[]');rec=[i,...rec.filter(x=>x!==i)].slice(0,8);localStorage.setItem('recent',JSON.stringify(rec));
   window._detailScroll=scrollY;
   if(from==='booth')window._boothScroll=scrollY;
   $('btn-detail-back').textContent=(from==='booth'?'← 返回商品一覽':'← 返回商店');
