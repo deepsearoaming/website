@@ -1,6 +1,6 @@
 {
   "avatar": "",
-  "news": "RG34 通販開放中",
+  "news": "",
   "tagline": "我是深海漫遊（Deepsearoaming），也可以叫我塩（salt）！",
   "about": "不定時開放委託\n\n主要創作 Project SEKAI 和 VOCALOID 的作品，也會在同人展出攤，攤位名為「深海旅館」",
   "aboutImages": [],
@@ -125,7 +125,50 @@
       }
     ]
   },
-  "products": [],
+  "products": [
+    {
+      "title": "魔法未來2026",
+      "note": "",
+      "price": "60",
+      "status": "預訂",
+      "ip": "VOCALOID",
+      "type": "立牌",
+      "images": [
+        {
+          "src": "images/1798477615271-74337.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "魔法未來2026",
+      "note": "",
+      "price": "10",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "明信片",
+      "images": [
+        {
+          "src": "images/1798477638441-74355.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "鳳笑夢情人節",
+      "note": "",
+      "price": "5",
+      "status": "販售中",
+      "ip": "Project SEKAI",
+      "type": "方卡",
+      "images": [
+        {
+          "src": "images/1798477667527-72248.png",
+          "title": ""
+        }
+      ]
+    }
+  ],
   "mail": {
     "title": "通販資訊",
     "body": "RG34 場後通販表單開放中，截止時間為 2027年1月3日 23:59",
