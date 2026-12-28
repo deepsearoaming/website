@@ -103,8 +103,8 @@
     "status": "暫停接單",
     "title": "",
     "body": "",
-    "process": "",
-    "terms": "",
+    "process": "1. 私訊查詢\n2. 報價確認\n3. 付訂金\n4. 草稿確認\n5. 確認成圖\n6. 付全款\n7. 完成交圖",
+    "terms": "只接女角，不接",
     "items": [
       {
         "title": "抱娃頭像",
@@ -138,6 +138,8 @@
       "status": "預訂",
       "ip": "VOCALOID",
       "type": "立牌",
+      "variants": [],
+      "stock": "",
       "images": [
         {
           "src": "images/1798477615271-74337.jpg",
@@ -152,6 +154,8 @@
       "status": "販售中",
       "ip": "VOCALOID",
       "type": "明信片",
+      "variants": [],
+      "stock": "",
       "images": [
         {
           "src": "images/1798477638441-74355.jpg",
@@ -166,6 +170,8 @@
       "status": "販售中",
       "ip": "Project SEKAI",
       "type": "方卡",
+      "variants": [],
+      "stock": "",
       "images": [
         {
           "src": "images/1798477667527-72248.png",
@@ -180,6 +186,8 @@
       "status": "販售中",
       "ip": "VOCALOID",
       "type": "明信片",
+      "variants": [],
+      "stock": "",
       "images": [
         {
           "src": "images/1798480378125-63058.png",
@@ -194,6 +202,8 @@
       "status": "販售中",
       "ip": "VOCALOID",
       "type": "燙金小卡",
+      "variants": [],
+      "stock": "",
       "images": [
         {
           "src": "images/1798480404501-74343.png",
@@ -208,6 +218,8 @@
       "status": "販售中",
       "ip": "VOCALOID",
       "type": "燙金小卡",
+      "variants": [],
+      "stock": "",
       "images": [
         {
           "src": "images/1798480438861-74342.png",
