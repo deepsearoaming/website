@@ -567,6 +567,7 @@ footer{margin-top:56px}
 
 <section id="shop" class="page">
 <div class="card">
+<input id="shopSearch" type="search" placeholder="🔍 搜尋商品" style="width:100%;margin-bottom:10px">
 <div class="tabbar" id="ipTabs"></div>
 <div class="tabbar" id="typeTabs"></div>
 <div class="grid" id="shopList"></div>
@@ -676,7 +677,8 @@ const varStock=(w,v)=>{const m=(w.variantStock||{})[v];
   return (m===''||m==null)?null:parseInt(m,10)};
 function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
 function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
-let shopIp='',shopType='';
+let shopIp='',shopType='',shopQ='';
+$('shopSearch').addEventListener('input',e=>{shopQ=e.target.value.trim().toLowerCase();if(content)renderShop(content)});
 function filterTabs(id,values,current,set){
   const box=$(id);box.innerHTML='';
   ['',...values].forEach(v=>{const b=el('button',v||'全部');b.type='button';
@@ -690,6 +692,7 @@ function renderShop(c){
   (c.products||[]).forEach((w,i)=>{
     if(shopIp&&!(w.ip||'').split(/[、,，]/).map(x=>x.trim()).includes(shopIp))return;
     if(shopType&&w.type!==shopType)return;
+    if(shopQ&&!(w.title+' '+(w.ip||'')+' '+(w.type||'')+' '+(w.variants||[]).join(' ')).toLowerCase().includes(shopQ))return;
     const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
     const imgs=normImgs(w.images||w.image);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
