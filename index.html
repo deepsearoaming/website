@@ -735,6 +735,11 @@ function renderCart(c){
       count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
+  const gift=total>=50?'🎁 已滿 $50，送隨機明信片＋初音貼紙':
+    total>=30?'🎁 已滿 $30，送隨機明信片一張（滿 $50 再送初音貼紙）':
+    count?'🎁 再買 HK$'+(30-total)+' 滿 $30 送隨機明信片':'';
+  let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartSummary').after(ge)}
+  ge.textContent=gift;
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
   (c.products||[]).forEach((w,i)=>{
     Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
