@@ -253,7 +253,8 @@ function carousel(imgs,title){
   imgs.forEach((im,k)=>{const sl=el('div',null,'carousel-slide');
     const img=document.createElement('img');img.src=im.src;img.alt=im.title||title||'';img.loading='lazy';
     img.onclick=()=>openLightbox(imgs,k,title);sl.appendChild(img);
-    if(im.title)sl.appendChild(el('div',im.title,'slide-cap'));
+    const cap=[im.title,im.year].filter(Boolean).join(' · ');
+    if(cap)sl.appendChild(el('div',cap,'slide-cap'));
     track.appendChild(sl)});
   box.appendChild(track);
   if(imgs.length<2)return box;
@@ -353,7 +354,11 @@ function workRow(w,titlePh,notePh,showPrice){
       cap.placeholder='呢張圖標題';
       cap.oninput=()=>{const a=JSON.parse(box.dataset.images);a[k].title=cap.value;
         box.dataset.images=JSON.stringify(a)};
-      t.append(img,x,cap);thumbs.appendChild(t);
+      const yr=document.createElement('input');yr.type='text';yr.value=im.year||'';
+      yr.placeholder='年份（例如 2026）';yr.inputMode='numeric';
+      yr.oninput=()=>{const a=JSON.parse(box.dataset.images);a[k].year=yr.value;
+        box.dataset.images=JSON.stringify(a)};
+      t.append(img,x,cap,yr);thumbs.appendChild(t);
     });
   };
   draw();
@@ -477,7 +482,7 @@ $('btn-save').onclick=async()=>{
 
 /* 全屏睇圖 */
 let lbImgs=[],lbIndex=0;
-function lbShow(){ $('lbImg').src=lbImgs[lbIndex].src;$('lbCap').textContent=lbImgs[lbIndex].title||'';
+function lbShow(){ $('lbImg').src=lbImgs[lbIndex].src;$('lbCap').textContent=[lbImgs[lbIndex].title,lbImgs[lbIndex].year].filter(Boolean).join(' · ');
   const multi=lbImgs.length>1;
   $('lbPrev').style.display=$('lbNext').style.display=multi?'':'none'; }
 function openLightbox(imgs,i,title){ lbImgs=imgs;lbIndex=i;
