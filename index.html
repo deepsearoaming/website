@@ -366,6 +366,8 @@ footer{margin-top:56px}
 .about-card{position:relative;overflow:hidden}
 #aboutImgs{float:right;width:38%;max-width:190px;margin:0 0 10px 14px}
 #aboutImgs .carousel-slide img{max-height:240px}
+
+.fold-head .mv{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:2px solid #a8d8e6;background:#fff;color:#1f7a94;font-size:16px;line-height:1}
 </style>
 </head>
 <body class="page-about">
@@ -822,7 +824,13 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
     const head=el('div',null,'fold-head');
     const arrow=el('span','▶');
     const fname=el('span',(w.title||'（新商品）')+(w.type?' · '+w.type:'')+(w.price?' · '+w.price:''),'fname');
-    head.append(arrow,fname);
+    const mvUp=el('button','↑','mv');mvUp.type='button';mvUp.title='上移';
+    const mvDn=el('button','↓','mv');mvDn.type='button';mvDn.title='下移';
+    mvUp.onclick=e=>{e.stopPropagation();const p=box.previousElementSibling;
+      if(p&&p.classList.contains('work-edit'))box.parentNode.insertBefore(box,p)};
+    mvDn.onclick=e=>{e.stopPropagation();const n=box.nextElementSibling;
+      if(n&&n.classList.contains('work-edit'))box.parentNode.insertBefore(n,box)};
+    head.append(arrow,fname,mvUp,mvDn);
     head.onclick=()=>{if(box.classList.contains('just-dragged')){box.classList.remove('just-dragged');return}box.classList.toggle('folded');
       arrow.textContent=box.classList.contains('folded')?'▶':'▼'};
     box.appendChild(head);enableDrag(box,head);
