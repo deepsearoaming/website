@@ -1007,7 +1007,7 @@ async function autoTranslate(){
   }
   localStorage.setItem('trCache',JSON.stringify(cache));
 }
-fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c);applyLang();autoTranslate()})
+fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c);const pg=location.hash.slice(1);if(['booth','shop','commission'].includes(pg))showPage(pg);applyLang();autoTranslate()})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
 const pageHeads={
   about:['深海漫遊','Deepsearoaming',null],
@@ -1017,6 +1017,7 @@ const pageHeads={
   commission:['委託','COMMISSION','委託項目、價錢同流程']
 };
 function showPage(id){
+  if(id&&id!=='detail')history.replaceState(null,'','#'+id);
   scrollTo(0,0);
   document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
   document.body.className='page-'+id+((typeof LANG!=='undefined'&&LANG==='en')?' lang-en':'');
