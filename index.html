@@ -460,6 +460,7 @@ footer{margin-top:56px}
 <button type="button" data-go="booth">出攤資訊</button>
 <button type="button" data-go="shop">商店</button>
 <button type="button" data-go="commission">委託</button>
+<button type="button" id="btn-lang">🌐 English</button>
 <button type="button" data-edit="1">編輯內容</button>
 </div>
 
@@ -861,7 +862,28 @@ function render(c){
     if(w.price){const p=el('p',null);const b=el('span',w.price,'badge');p.appendChild(b);d.appendChild(p)}
     d.appendChild(el('p',w.note,'muted'));ci.appendChild(d)});
 }
-fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c)})
+
+/* English toggle */
+let LANG=localStorage.getItem('lang')||'zh';
+const I18N={'主頁':'Home','出攤資訊':'Event Info','商店':'Shop','委託':'Commission','編輯內容':'Edit',
+'關於我':'About Me','社交平台':'Social','作品':'Works','商品一覽':'Products','最新活動':'Latest Event',
+'日期':'Date','地點':'Venue','備註':'Note','攤位':'Booth','填通販表單':'Order Form',
+'複製訂單':'Copy Order','清空':'Clear','購物車係空嘅':'Cart is empty','新品':'NEW','售完':'Sold Out',
+'揀款':'Choose','加入購物車':'Add to Cart','全部':'All','委託流程':'Process','注意事項':'Terms',
+'聯絡委託（IG）':'Contact (IG)','商品整理中':'Coming soon'};
+function applyLang(){
+  document.querySelectorAll('#menu button[data-go],h2,dt,.badge,.btn,#cartSummary').forEach(e=>{
+    if(e.children.length)return;
+    const t=e.textContent.trim();
+    if(LANG==='en'&&I18N[t]){e.dataset.zh=t;e.textContent=I18N[t]}
+    else if(LANG==='zh'&&e.dataset.zh)e.textContent=e.dataset.zh;
+  });
+  $('btn-lang').textContent=LANG==='en'?'🌐 中文':'🌐 English';
+  const ph=$('shopSearch');if(ph)ph.placeholder=LANG==='en'?'🔍 Search products':'🔍 搜尋商品';
+}
+$('btn-lang').onclick=()=>{LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);
+  if(content)render(content);applyLang()};
+fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c);applyLang()})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
 const pageHeads={
   about:['深海漫遊','Deepsearoaming',null],
@@ -875,7 +897,8 @@ function showPage(id){
   document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
   document.body.className='page-'+id;
   const h=pageHeads[id];if(!h)return;
-  $('pageTitle').textContent=h[0];$('pageEn').textContent=h[1];
+  const headsEn={about:'Deepsearoaming',booth:'Event Info',shop:'Shop',detail:'Item',commission:'Commission'};
+  $('pageTitle').textContent=(typeof LANG!=='undefined'&&LANG==='en')?headsEn[id]:h[0];$('pageEn').textContent=h[1];
   $('tagline').textContent=h[2]===null?(content?content.tagline||'':''):h[2];
   $('avatar').style.display=(id==='about'&&content&&content.avatar)?'block':'none';
 }
