@@ -232,6 +232,23 @@
           "title": ""
         }
       ]
+    },
+    {
+      "title": "大臉",
+      "note": "",
+      "price": "30",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "鍵帽",
+      "variants": [],
+      "stock": "",
+      "isNew": true,
+      "images": [
+        {
+          "src": "images/1798482710120-74339.jpg",
+          "title": ""
+        }
+      ]
     }
   ],
   "mail": {
