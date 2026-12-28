@@ -202,7 +202,7 @@
       "addOn": "",
       "images": [
         {
-          "src": "images/1798480378125-63058.png",
+          "src": "images/1798484794953-74344.jpg",
           "title": ""
         }
       ]
@@ -278,6 +278,33 @@
       "images": [
         {
           "src": "images/1798482710120-74339.jpg",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "交響樂2024",
+      "note": "",
+      "price": "20",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "掛件",
+      "variants": [
+        "初音未來",
+        "鏡音雙子",
+        "巡音流歌"
+      ],
+      "variantStock": {
+        "初音未來": "5",
+        "鏡音雙子": "5",
+        "巡音流歌": "5"
+      },
+      "stock": "",
+      "isNew": false,
+      "addOn": "",
+      "images": [
+        {
+          "src": "images/1798484860803-72227.jpg",
           "title": ""
         }
       ]
