@@ -802,20 +802,6 @@ $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱
 $('add-com-item').onclick=()=>$('f-com-items').appendChild(workRow({title:'',note:'',images:[]},'項目名稱（例如 Q版頭像）','說明',true));
 $('add-product').onclick=()=>$('f-products').appendChild(workRow({title:'',note:'',images:[]},'商品名稱','說明',true,true));
 $('workSearch').addEventListener('input',e=>{workQuery=e.target.value.trim();if(content)renderWorks(content)});
-$('btn-share').onclick=async()=>{
-  const url=location.href.split('#')[0];
-  if(navigator.share){try{await navigator.share({title:document.title,url})}catch(e){}}
-  else{try{await navigator.clipboard.writeText(url);alert('連結已複製')}catch(e){prompt('複製連結',url)}}};
-$('btn-qr-dl').onclick=()=>{
-  const img=$('qr').querySelector('img'),cv=$('qr').querySelector('canvas');
-  const a=document.createElement('a');a.download='deepsearoaming-qr.png';
-  a.href=cv?cv.toDataURL('image/png'):(img?img.src:'');a.click()};
-(function(){
-  const url='https://deepsearoaming.github.io/website/';
-  const img=document.createElement('img');img.alt='網站 QR code';img.width=img.height=180;
-  img.src='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=12&data='+encodeURIComponent(url);
-  $('qr').appendChild(img);
-})();
 $('add-work').onclick=()=>$('f-works').appendChild(workRow({title:'',note:'',images:[]}));
 $('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（未儲存，客人仲未睇到）'};
 $('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
