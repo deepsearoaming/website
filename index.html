@@ -363,7 +363,6 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 <div class="card"><h2>關於我</h2><p id="aboutText"></p><div id="aboutImgs"></div></div>
 <div class="card" id="socialCard"><h2>社交平台</h2><div class="social" id="socialList"></div></div>
 <div class="card" id="worksCard"><h2>作品</h2>
-<div class="filterbar"><input type="text" id="workSearch" placeholder="搜尋作品標題…"><span id="yearBtns"></span></div>
 <div class="grid" id="worksList"></div></div>
 </section>
 
@@ -469,16 +468,8 @@ let workYear='',workQuery='';
 function renderWorks(c){
   carTimers.forEach(fn=>fn());carTimers=[];
   const wl=$('worksList');wl.innerHTML='';
-  const years=[...new Set((c.works||[]).flatMap(w=>normImgs(w.images||w.image).map(i=>i.year).filter(Boolean)))].sort().reverse();
-  const yb=$('yearBtns');yb.innerHTML='';
-  ['',...years].forEach(y=>{const b=el('button',y||'全部');b.type='button';
-    if(y===workYear)b.className='on';
-    b.onclick=()=>{workYear=y;renderWorks(content)};yb.appendChild(b)});
   (c.works||[]).forEach(w=>{
     let imgs=normImgs(w.images||w.image);
-    if(workYear)imgs=imgs.filter(i=>i.year===workYear);
-    if(workQuery)imgs=imgs.filter(i=>(i.title||'').includes(workQuery)||w.title.includes(workQuery));
-    if((workYear||workQuery)&&!imgs.length)return;
     const d=el('div',null,'work');
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
     d.appendChild(el('h3',w.title));d.appendChild(el('p',w.note,'muted'));wl.appendChild(d)});
@@ -801,7 +792,6 @@ $('btn-close').onclick=()=>$('editor').classList.remove('open');
 $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
 $('add-com-item').onclick=()=>$('f-com-items').appendChild(workRow({title:'',note:'',images:[]},'項目名稱（例如 Q版頭像）','說明',true));
 $('add-product').onclick=()=>$('f-products').appendChild(workRow({title:'',note:'',images:[]},'商品名稱','說明',true,true));
-$('workSearch').addEventListener('input',e=>{workQuery=e.target.value.trim();if(content)renderWorks(content)});
 $('add-work').onclick=()=>$('f-works').appendChild(workRow({title:'',note:'',images:[]}));
 $('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（未儲存，客人仲未睇到）'};
 $('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
