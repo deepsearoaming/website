@@ -238,6 +238,11 @@ h1{font-family:"Noto Serif TC",serif;font-weight:700;letter-spacing:.32em;text-i
 /* 底部波浪翻轉（連動畫一齊翻） */
 .foot-band .edge-wave{animation:waveMoveFlip 7s linear infinite}
 @keyframes waveMoveFlip{from{transform:translateX(0) scaleY(-1)}to{transform:translateX(-50%) scaleY(-1)}}
+
+/* NOW LOADING 置中唔換行 */
+#loader .now{font-size:clamp(20px,6vw,30px);letter-spacing:.16em;text-indent:.16em;
+ white-space:nowrap;text-align:center;width:100%}
+#loader .name,#loader .tip{text-align:center}
 </style>
 </head>
 <body>
