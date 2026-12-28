@@ -286,7 +286,11 @@ function workRow(w,titlePh,notePh){
   const note=document.createElement('input');note.type='text';note.className='w-note';
   note.value=w.note||'';note.placeholder=notePh||'說明';
   const del=el('button','刪呢格','btn small');del.type='button';del.onclick=()=>box.remove();
-  r1.append(title,note,del);box.appendChild(r1);
+  const upBtn=el('button','↑','btn small');upBtn.type='button';upBtn.title='上移';
+  upBtn.onclick=()=>{const p=box.previousElementSibling;if(p)box.parentNode.insertBefore(box,p)};
+  const dnBtn=el('button','↓','btn small');dnBtn.type='button';dnBtn.title='下移';
+  dnBtn.onclick=()=>{const n=box.nextElementSibling;if(n)box.parentNode.insertBefore(n,box)};
+  r1.append(title,note,upBtn,dnBtn,del);box.appendChild(r1);
   const thumbs=el('div',null,'thumbs');box.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
