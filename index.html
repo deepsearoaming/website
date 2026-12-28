@@ -853,6 +853,7 @@ function openDetail(c,i,from){
   sync();
   if(from!=='booth'){row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row)}
   $('cartCard').style.display=(from==='booth'?'none':'');
+  $('cartFab').style.display=(from==='booth'?'none':'');
   showPage('detail');
   scrollTo(0,0);
 }
