@@ -440,6 +440,15 @@ body.page-shop #cartCard,body.page-detail #cartCard{display:block}
 html,body{overflow-x:hidden}
 body.lang-en.page-about header{text-align:center}
 body.lang-en.page-about h1{font-size:clamp(26px,8vw,44px);letter-spacing:0;text-indent:0;margin-left:0;text-align:center}
+
+#cartFab{position:fixed;right:16px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;
+ background:var(--yellow,#f2c94c);border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.18);
+ font-size:24px;display:none;align-items:center;justify-content:center;cursor:pointer}
+body.page-shop #cartFab,body.page-detail #cartFab{display:flex}
+#cartFab .n{position:absolute;top:-4px;right:-4px;background:#e5484d;color:#fff;border-radius:999px;
+ min-width:22px;height:22px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#cartCard{display:none}
+body.page-shop #cartCard.open,body.page-detail #cartCard.open{display:block;position:fixed;left:12px;right:12px;bottom:86px;z-index:59;max-height:60vh;overflow:auto}
 </style>
 </head>
 <body class="page-about">
@@ -591,6 +600,7 @@ body.lang-en.page-about h1{font-size:clamp(26px,8vw,44px);letter-spacing:0;text-
 <div class="card"><button class="btn small" id="btn-detail-back" type="button">← 返回商店</button>
 <div id="detailBody"></div></div>
 </section>
+<button id="cartFab" type="button" aria-label="購物車">🛒<span class="n" id="cartFabN">0</span></button>
 <div class="card" id="cartCard"><div id="cartBar"><span id="cartSummary">購物車係空嘅</span>
 <span><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
 <button class="btn" id="btn-cart-clear" type="button">清空</button></span></div>
@@ -753,6 +763,7 @@ function renderCart(c){
       count+=q;
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
+  $('cartFabN').textContent=count;
   const pc=Math.floor(total/30),st=Math.floor(total/50);
   const gift=total>=30?'🎁 特典：隨機明信片 × '+pc+(st?'，初音貼紙 × '+st:'')+'（送完即止）':
     count?'🎁 再買 HK$'+(30-total)+' 滿 $30 送隨機明信片':'';
@@ -771,6 +782,7 @@ function renderCart(c){
       cl.appendChild(row)})});
   cl.dataset.total=total;
 }
+$('cartFab').onclick=()=>$('cartCard').classList.toggle('open');
 $('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
 $('btn-cart-copy').onclick=async()=>{
   const txt=$('cartList').dataset.text||'';
