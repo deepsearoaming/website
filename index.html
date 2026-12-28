@@ -519,6 +519,7 @@ function renderWorks(c){
 }
 
 const cart={};
+function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
 function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
 let shopIp='',shopType='';
 function filterBtns(id,values,current,set){
@@ -540,7 +541,7 @@ function renderShop(c){
     if(w.type)d.appendChild(el('p',w.type,'cat'));
     d.appendChild(el('h3',w.title));
     const badges=el('p',null);
-    if(w.price)d.appendChild(el('span',w.price,'price-big'));
+    if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
     if(w.status)badges.appendChild(el('span',w.status,'badge'));
     if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
     if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
@@ -583,7 +584,7 @@ function openDetail(c,i){
   if(crumb)box.appendChild(el('p',crumb,'cat'));
   if(w.status)box.appendChild(el('span',w.status,'badge'));
   box.appendChild(el('h2',w.title));
-  if(w.price)box.appendChild(el('span',w.price,'price-big'));
+  if(w.price)box.appendChild(el('span',priceText(w.price),'price-big'));
   if(w.note)box.appendChild(el('p',w.note));
   const row=el('p',null,'qty');
   const minus=el('button','−');minus.type='button';
@@ -628,7 +629,7 @@ function render(c){
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
     d.appendChild(el('h3',w.title));
     const badges=el('p',null);
-    if(w.price)d.appendChild(el('span',w.price,'price-big'));
+    if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
     if(w.status)badges.appendChild(el('span',w.status,'badge'));
     if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
     if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
