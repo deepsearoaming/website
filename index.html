@@ -141,6 +141,10 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 #editor .thumb input{width:92px}
 .thumb{width:92px}
 @media (max-width:640px){#editor{padding:18px 14px}.row{flex-wrap:wrap}}
+
+#avatar{width:128px;height:128px;border-radius:50%;object-fit:cover;display:none;
+ margin:0 auto 16px;border:4px solid #fff;box-shadow:0 8px 24px rgba(180,150,70,.35)}
+#avatarThumb{width:84px;height:84px;border-radius:50%;object-fit:cover;display:none;margin:8px 0}
 </style>
 </head>
 <body>
@@ -165,6 +169,7 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 
 <div class="wrap">
 <header>
+<img id="avatar" alt="深海漫遊頭像">
 <h1>深海漫遊</h1>
 <p class="en">Deepsearoaming</p>
 <p class="tagline" id="tagline"></p>
@@ -176,6 +181,11 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <label>GitHub Token</label>
 <input type="password" id="f-token" placeholder="github_pat_..." autocomplete="off">
 <p class="hint">第一次用要開 token：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token，只揀 <b>website</b> repo，Permissions 入面 Contents 揀 Read and write。</p>
+<label>頭像</label>
+<img id="avatarThumb" alt="">
+<div class="row"><button class="btn small" id="btn-avatar" type="button">⬆ 上載頭像</button>
+<button class="btn small" id="btn-avatar-del" type="button">刪走頭像</button></div>
+<input type="file" id="f-avatar" accept="image/*" style="display:none">
 <label>簡介一句</label><input type="text" id="f-tagline">
 <label>關於我</label><textarea id="f-about"></textarea>
 <label>社交平台（名稱／連結）</label><div id="f-social"></div>
@@ -255,7 +265,7 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <div class="foot-band"></div>
 <script>
 const REPO='deepsearoaming/website';
-let content=null;
+let content=null;let avatarPath='';
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 
@@ -301,6 +311,12 @@ function carousel(imgs,title){
 function render(c){
   carTimers.forEach(fn=>fn());carTimers=[];
   $('tagline').textContent=c.tagline||'';
+  const av=$('avatar');
+  if(c.avatar){av.src=c.avatar;av.style.display='block';
+    let fav=document.querySelector('link[rel="icon"]');
+    if(!fav){fav=document.createElement('link');fav.rel='icon';document.head.appendChild(fav)}
+    fav.href=c.avatar;
+  }else av.style.display='none';
   $('aboutText').textContent=c.about||'';
   const sl=$('socialList');sl.innerHTML='';
   (c.social||[]).forEach(s=>{const a=el('a',s.label);a.href=s.url;a.target='_blank';a.rel='noopener';sl.appendChild(a)});
@@ -409,6 +425,9 @@ async function uploadImage(file){
   return 'images/'+name;
 }
 function fillEditor(c){
+  avatarPath=c.avatar||'';
+  const at=$('avatarThumb');
+  if(avatarPath){at.src=avatarPath;at.style.display='block'}else at.style.display='none';
   $('f-tagline').value=c.tagline||'';$('f-about').value=c.about||'';
   const fs=$('f-social');fs.innerHTML='';
   (c.social||[]).forEach(s=>fs.appendChild(rowInputs([s.label,s.url],['名稱','連結'])));
@@ -425,7 +444,7 @@ function fillEditor(c){
 }
 function readEditor(){
   const rows=id=>[...$(id).querySelectorAll('.row')].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim()));
-  return {tagline:$('f-tagline').value.trim(),about:$('f-about').value,
+  return {avatar:avatarPath,tagline:$('f-tagline').value.trim(),about:$('f-about').value,
     social:rows('f-social').filter(r=>r[0]&&r[1]).map(r=>({label:r[0],url:r[1]})),
     works:[...$('f-works').querySelectorAll('.work-edit')].map(b=>({
       title:b.querySelector('.w-title').value.trim(),note:b.querySelector('.w-note').value.trim(),
@@ -439,6 +458,20 @@ function readEditor(){
         images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title)},
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value}};
 }
+
+$('btn-avatar').onclick=()=>$('f-avatar').click();
+$('btn-avatar-del').onclick=()=>{avatarPath='';
+  $('avatarThumb').style.display='none';
+  $('editStatus').textContent='頭像已刪，記得撳「儲存到網站」'};
+$('f-avatar').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const st=$('editStatus');st.textContent='上載頭像中…';
+  try{avatarPath=await uploadImage(file);
+    const at=$('avatarThumb');at.src=avatarPath;at.style.display='block';
+    st.textContent='頭像上載成功！記得撳「儲存到網站」。';
+  }catch(err){st.textContent='上載失敗：'+err.message}
+  e.target.value='';
+});
 $('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
 $('btn-close').onclick=()=>$('editor').classList.remove('open');
 $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
