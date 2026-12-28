@@ -124,11 +124,6 @@ section.page.active{animation:popIn .45s ease both}
 <p class="tagline" id="tagline"></p>
 <div class="chips"><span class="chip">Project SEKAI</span><span class="chip">VOCALOID</span></div>
 </header>
-<nav role="tablist" aria-label="網站頁面">
-<button role="tab" aria-selected="true" data-tab="about">自我介紹</button>
-<button role="tab" aria-selected="false" data-tab="booth">出攤資訊</button>
-<button role="tab" aria-selected="false" data-tab="commission">委託</button>
-</nav>
 
 <div id="editor" aria-label="編輯模式">
 <h2>編輯內容</h2>
@@ -270,10 +265,9 @@ function render(c){
 }
 fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c)})
  .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
-document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
-  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('active',s.id===btn.dataset.tab));
-}));
+function showPage(id){
+  document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
+}
 /* 編輯器 */
 function rowInputs(values,placeholders){
   const row=el('div',null,'row');
@@ -416,8 +410,7 @@ $('btn-save').onclick=async()=>{
     close();
     if(b.dataset.edit){$('editor').classList.add('open');
       $('editor').scrollIntoView({behavior:'smooth'});return}
-    const tab=document.querySelector('nav button[data-tab="'+b.dataset.go+'"]');
-    if(tab)tab.click();
+    showPage(b.dataset.go);
     const target=b.dataset.anchor?$(b.dataset.anchor):$(b.dataset.go);
     setTimeout(()=>target&&target.scrollIntoView({behavior:'smooth',block:'start'}),60);
   });
