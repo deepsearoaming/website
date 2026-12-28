@@ -871,7 +871,10 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
   const gift=got.length?'特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）':
     count&&gifts[0]?'再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
   let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartCard').appendChild(ge)}
-  ge.textContent=gift;
+  const ship=total>=150?'已滿 $150，包 SF 店到店':'再買 HK$'+(150-total)+' 滿 $150 包 SF 店到店';
+  const end=new Date('2027-01-03T23:59:59+08:00');const left=end-Date.now();
+  const cd=left>0?'通販截止倒數：'+Math.floor(left/864e5)+'日'+Math.floor(left/36e5)%24+'小時':'通販已截止';
+  ge.innerHTML=(gift?gift+'<br>':'')+(count?ship+'<br>'+cd:'');
   const cc=$('cartCard');cc.append($('cartList'),de,$('cartBar'),cc.querySelector('.row'),ge);
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
   (c.products||[]).forEach((w,i)=>{let seen=0;
@@ -897,11 +900,12 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
 }
 $('cartFab').onclick=e=>{e.stopPropagation();$('cartCard').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('cartCard')))$('cartCard').classList.remove('open')});
+$('btn-cart-form').onclick=()=>{const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank');else alert('表單連結未設定')};
 $('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
 $('btn-cart-copy').onclick=async()=>{
   const txt=$('cartList').dataset.text||'';
   if(!txt){alert('購物車係空嘅');return}
-  const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total;
+  const note=$('cartNote').value.trim();const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total+(note?'\n備註：'+note:'');
   try{await navigator.clipboard.writeText(order);alert('訂單已複製，私訊我或者填通販表單貼上就得')}
   catch(e){prompt('複製訂單',order)}};
 
