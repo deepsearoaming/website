@@ -481,6 +481,8 @@ body.page-shop #cartCard.open,body.page-detail #cartCard.open{display:block;posi
 .rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .rel-grid .work{border:none;padding:0;background:none;text-align:left}
 .rel-grid .carousel-slide img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;max-height:none}
+
+.bundle-price{color:#e5484d;font-weight:900}
 </style>
 </head>
 <body class="page-about">
@@ -823,7 +825,7 @@ function renderCart(c){
       const del=el('button','✕','btn small cart-del');del.type='button';
       del.onclick=()=>{cart[k]=0;renderShop(c);renderCart(c)};
       const ctrl=el('span',null,'cart-ctrl');ctrl.append(dec,el('span','× '+q),inc);row.append(ctrl,del);
-      if(w.price)row.appendChild(el('span',(w.bundleQty&&cartQty(i)>=+w.bundleQty?'$'+priceNum(w.bundlePrice)+'@'+w.bundleQty:priceText(w.price))));
+      if(w.price){const bp=w.bundleQty&&cartQty(i)>=+w.bundleQty;row.appendChild(el('span',bp?'$'+priceNum(w.bundlePrice)+'@'+w.bundleQty:priceText(w.price),bp?'bundle-price':''))}
       cl.appendChild(row)})});
   cl.dataset.total=total;
 }
