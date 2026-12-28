@@ -428,6 +428,8 @@ footer{margin-top:56px}
 #lbPrev{left:0}#lbNext{right:0}
 
 #shopList .qty button.btn{width:auto;height:auto;border-radius:999px;padding:6px 18px;white-space:nowrap;line-height:1.2}
+
+body.lang-en.page-about h1{letter-spacing:.04em;font-size:clamp(30px,9vw,52px);white-space:nowrap}
 </style>
 </head>
 <body class="page-about">
@@ -883,6 +885,7 @@ function applyLang(){
     else if(LANG==='zh'&&e.dataset.zh)e.textContent=e.dataset.zh;
   });
   $('btn-lang').textContent=LANG==='en'?'中文':'English';
+  document.body.classList.toggle('lang-en',LANG==='en');
   const ph=$('shopSearch');if(ph)ph.placeholder=LANG==='en'?'🔍 Search products':'🔍 搜尋商品';
 }
 $('btn-lang').onclick=()=>{LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);
@@ -921,7 +924,7 @@ const pageHeads={
 function showPage(id){
   scrollTo(0,0);
   document.querySelectorAll('section.page').forEach(sec=>sec.classList.toggle('active',sec.id===id));
-  document.body.className='page-'+id;
+  document.body.className='page-'+id+((typeof LANG!=='undefined'&&LANG==='en')?' lang-en':'');
   const h=pageHeads[id];if(!h)return;
   const headsEn={about:'Deepsearoaming',booth:'Event Info',shop:'Shop',detail:'Item',commission:'Commission'};
   $('pageTitle').textContent=(typeof LANG!=='undefined'&&LANG==='en')?headsEn[id]:h[0];$('pageEn').textContent=h[1];
