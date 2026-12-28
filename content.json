@@ -361,5 +361,15 @@
     "title": "通販資訊",
     "body": "RG34 場後通販表單開放中，截止時間為 2027年1月3日 23:59",
     "link": "https://docs.google.com/forms/u/1/d/1ayrMQ31GeosyuOjVyE-MFiqtpM3oq1qdGk250LAFCEM/edit#responses"
-  }
+  },
+  "gifts": [
+    {
+      "amt": "50",
+      "name": "Project SEKAI隨機明信片"
+    },
+    {
+      "amt": "50",
+      "name": "聖誕初音貼紙"
+    }
+  ]
 }
