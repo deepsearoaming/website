@@ -748,7 +748,8 @@ $('btn-cart-copy').onclick=async()=>{
   catch(e){prompt('複製訂單',order)}};
 
 function openDetail(c,i,from){
-  $('btn-detail-back').textContent=(from==='booth'?'← 返回出攤資訊':'← 返回商店');
+  if(from==='booth')window._boothScroll=scrollY;
+  $('btn-detail-back').textContent=(from==='booth'?'← 返回商品一覽':'← 返回商店');
   $('btn-detail-back').dataset.from=from||'shop';
   const w=c.products[i],box=$('detailBody');box.innerHTML='';
   const imgs=normImgs(w.images||w.image);
@@ -788,7 +789,7 @@ function openDetail(c,i,from){
   scrollTo(0,0);
 }
 $('btn-detail-back').onclick=()=>{
-  if($('btn-detail-back').dataset.from==='booth'){showPage('booth');return}
+  if($('btn-detail-back').dataset.from==='booth'){showPage('booth');scrollTo(0,window._boothScroll||0);return}
   showPage('shop');
   if(content)renderShop(content)};
 function render(c){
