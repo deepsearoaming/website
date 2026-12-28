@@ -791,6 +791,7 @@ function renderCart(c){
     count&&gifts[0]?'🎁 再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
   let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartCard').appendChild(ge)}
   ge.textContent=gift;
+  const cc=$('cartCard');cc.append($('cartList'),$('cartBar'),cc.querySelector('.row'),ge);
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
   (c.products||[]).forEach((w,i)=>{
     Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
