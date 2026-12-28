@@ -544,6 +544,8 @@ body.page-shop #cartCard.open,body.page-detail #cartCard.open{display:block;posi
 </div><div class="ed-sec" data-sec="mail"><label>通販標題</label><input type="text" id="f-mail-title">
 <label>通販內容</label><textarea id="f-mail-body"></textarea>
 <label>通販表單連結</label><input type="url" id="f-mail-link">
+<label>滿贈 1：滿幾多錢送咩</label><div class="row"><input type="number" id="f-gift1-amt" placeholder="金額（例如 30）"><input type="text" id="f-gift1-name" placeholder="贈品（例如 隨機明信片）"></div>
+<label>滿贈 2：滿幾多錢送咩</label><div class="row"><input type="number" id="f-gift2-amt" placeholder="金額（例如 50）"><input type="text" id="f-gift2-name" placeholder="贈品（例如 初音貼紙）"></div>
 </div><div class="ed-sec" data-sec="shop"><label>商店商品（每件一格，可上載多張圖）</label>
 <datalist id="ipList"><option value="VOCALOID"><option value="Project SEKAI"><option value="Alien Stage"><option value="星光少女"><option value="槍彈辯駁"><option value="我推的孩子"><option value="原創"></datalist>
 <datalist id="typeList"><option value="立牌"><option value="掛件"><option value="小卡"><option value="明信片"><option value="貼紙"><option value="襟章"><option value="飯友"><option value="鍵帽"><option value="亞克力磚"></datalist><input type="text" id="prodSearch" placeholder="搜尋商品（名稱／IP／種類）"><div id="f-products"></div>
@@ -764,9 +766,10 @@ function renderCart(c){
       lines.push(w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
   $('cartFabN').textContent=count;
-  const pc=Math.floor(total/30),st=Math.floor(total/50);
-  const gift=total>=30?'🎁 特典：隨機明信片 × '+pc+(st?'，初音貼紙 × '+st:'')+'（送完即止）':
-    count?'🎁 再買 HK$'+(30-total)+' 滿 $30 送隨機明信片':'';
+  const gifts=(c.gifts&&c.gifts.length)?c.gifts:[{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
+  const got=gifts.map(g=>({name:g.name,n:Math.floor(total/(+g.amt||1))})).filter(x=>x.n>0);
+  const gift=got.length?'🎁 特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）':
+    count&&gifts[0]?'🎁 再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
   let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartSummary').after(ge)}
   ge.textContent=gift;
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
@@ -1188,6 +1191,9 @@ function fillEditor(c){
   (com.items||[]).forEach(w=>fci.appendChild(workRow(w,'項目名稱（例如 Q版頭像）','說明',true)));
   $('f-com-process').value=com.process||'';$('f-com-terms').value=com.terms||'';
   $('f-mail-title').value=c.mail.title;$('f-mail-body').value=c.mail.body;
+  const g=c.gifts||[{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
+  $('f-gift1-amt').value=g[0]?g[0].amt:'';$('f-gift1-name').value=g[0]?g[0].name:'';
+  $('f-gift2-amt').value=g[1]?g[1].amt:'';$('f-gift2-name').value=g[1]?g[1].name:'';
   $('f-mail-link').value=c.mail.link||'';
   const fp=$('f-products');fp.innerHTML='';
   (c.products||[]).forEach(w=>fp.appendChild(workRow(w,'商品名稱','說明',true,true)));
@@ -1222,7 +1228,10 @@ function readEditor(){
       bundleQty:((b.querySelector('.w-bundleqty')||{}).value||'').trim(),
       bundlePrice:((b.querySelector('.w-bundleprice')||{}).value||'').trim(),
       images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
-    mail:{title:$('f-mail-title').value,body:$('f-mail-body').value,link:$('f-mail-link').value.trim()}};
+    mail:{title:$('f-mail-title').value,body:$('f-mail-body').value,link:$('f-mail-link').value.trim()},
+    gifts:[{amt:$('f-gift1-amt').value,name:$('f-gift1-name').value.trim()},
+           {amt:$('f-gift2-amt').value,name:$('f-gift2-name').value.trim()}]
+      .filter(x=>x.amt&&x.name)};
 }
 
 $('btn-avatar').onclick=()=>$('f-avatar').click();
