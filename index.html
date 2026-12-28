@@ -95,6 +95,14 @@ section.page.active{animation:popIn .45s ease both}
 #menu button{display:block;width:100%;text-align:left;font:inherit;font-weight:800;color:var(--ink);
  background:none;border:none;border-radius:12px;padding:10px 14px;cursor:pointer}
 #menu button:hover{background:#fff6d8}
+
+/* 作品編輯 */
+.work-edit{border:2px dashed var(--blue);border-radius:16px;padding:14px;margin:10px 0;background:#fbffff}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.thumb{position:relative;width:92px}
+.thumb img{width:92px;height:92px;object-fit:cover;border-radius:12px;border:2px solid #f1e3b8;display:block}
+.thumb button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;
+ border:2px solid #fff;background:#d9534f;color:#fff;font-size:14px;line-height:1;cursor:pointer}
 </style>
 </head>
 <body>
@@ -132,11 +140,9 @@ section.page.active{animation:popIn .45s ease both}
 <label>關於我</label><textarea id="f-about"></textarea>
 <label>社交平台（名稱／連結）</label><div id="f-social"></div>
 <button class="btn small" id="add-social" type="button">＋加社交平台</button>
-<label>作品（標題／說明／圖片路徑，多張用逗號分開，會自動輪播）</label><div id="f-works"></div>
+<label>作品（每個 IP 一格，多張圖會自動輪播）</label><div id="f-works"></div>
 <button class="btn small" id="add-work" type="button">＋加作品</button>
-<label>上載圖片到 images 資料夾</label>
-<input type="file" id="f-image" accept="image/*">
-<p class="hint">揀圖後會上載，路徑會自動填入最後一件作品嘅圖片格。</p>
+<p class="hint">每件作品下面有「上載圖片」掣，可以一次揀多張；上載完會即刻顯示縮圖，撳縮圖右上角 ✕ 可以刪走嗰張。</p>
 <label>活動名稱</label><input type="text" id="f-ev-name">
 <label>日期</label><input type="text" id="f-ev-date">
 <label>地點</label><input type="text" id="f-ev-venue">
@@ -267,12 +273,66 @@ function rowInputs(values,placeholders){
   const del=el('button','刪','btn small');del.type='button';del.onclick=()=>row.remove();row.appendChild(del);
   return row;
 }
+
+function workRow(w){
+  const box=el('div',null,'work-edit');
+  const imgs=[].concat(w.images||w.image||[]).flatMap(x=>String(x).split(',')).map(x=>x.trim()).filter(Boolean);
+  box.dataset.images=JSON.stringify(imgs);
+  const r1=el('div',null,'row');
+  const title=document.createElement('input');title.type='text';title.className='w-title';
+  title.value=w.title||'';title.placeholder='IP 名稱（例如 Project SEKAI）';
+  const note=document.createElement('input');note.type='text';note.className='w-note';
+  note.value=w.note||'';note.placeholder='說明';
+  const del=el('button','刪呢格','btn small');del.type='button';del.onclick=()=>box.remove();
+  r1.append(title,note,del);box.appendChild(r1);
+  const thumbs=el('div',null,'thumbs');box.appendChild(thumbs);
+  const draw=()=>{
+    thumbs.innerHTML='';
+    JSON.parse(box.dataset.images).forEach((src,k)=>{
+      const t=el('div',null,'thumb');const img=document.createElement('img');img.src=src;img.alt='';
+      const x=el('button','✕');x.type='button';x.title='刪走呢張';
+      x.onclick=()=>{const a=JSON.parse(box.dataset.images);a.splice(k,1);
+        box.dataset.images=JSON.stringify(a);draw()};
+      t.append(img,x);thumbs.appendChild(t);
+    });
+  };
+  draw();
+  const up=el('button','⬆ 上載圖片（可揀多張）','btn small');up.type='button';
+  const file=document.createElement('input');file.type='file';file.accept='image/*';
+  file.multiple=true;file.style.display='none';
+  up.onclick=()=>file.click();
+  file.onchange=async()=>{
+    const files=[...file.files];if(!files.length)return;
+    const st=$('editStatus');
+    try{
+      for(let n=0;n<files.length;n++){
+        st.textContent='上載圖片中…（'+(n+1)+'/'+files.length+'）';
+        const path=await uploadImage(files[n]);
+        const a=JSON.parse(box.dataset.images);a.push(path);
+        box.dataset.images=JSON.stringify(a);draw();
+      }
+      st.textContent='圖片上載成功！記得撳「儲存到網站」先會俾客人睇到。';
+    }catch(err){st.textContent='上載失敗：'+err.message}
+    file.value='';
+  };
+  box.append(up,file);
+  return box;
+}
+async function uploadImage(file){
+  const buf=await file.arrayBuffer();
+  let bin='';const bytes=new Uint8Array(buf);
+  for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  const name=Date.now()+'-'+file.name.replace(/[^\w.\-]/g,'_');
+  await gh('/contents/images/'+name,{method:'PUT',body:JSON.stringify({
+    message:'Upload image '+name,content:btoa(bin),branch:'main'})});
+  return 'images/'+name;
+}
 function fillEditor(c){
   $('f-tagline').value=c.tagline||'';$('f-about').value=c.about||'';
   const fs=$('f-social');fs.innerHTML='';
   (c.social||[]).forEach(s=>fs.appendChild(rowInputs([s.label,s.url],['名稱','連結'])));
   const fw=$('f-works');fw.innerHTML='';
-  (c.works||[]).forEach(w=>fw.appendChild(rowInputs([w.title,w.note,[].concat(w.images||w.image||[]).join(',')],['標題','說明','圖片路徑，多張用逗號分開'])));
+  (c.works||[]).forEach(w=>fw.appendChild(workRow(w)));
   $('f-ev-name').value=c.event.name;$('f-ev-date').value=c.event.date;$('f-ev-venue').value=c.event.venue;
   $('f-ev-booth').value=c.event.booth;$('f-ev-boothName').value=c.event.boothName;$('f-ev-note').value=c.event.note;
   const com=c.commission||{status:'',title:'委託',body:''};
@@ -284,7 +344,9 @@ function readEditor(){
   const rows=id=>[...$(id).querySelectorAll('.row')].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim()));
   return {tagline:$('f-tagline').value.trim(),about:$('f-about').value,
     social:rows('f-social').filter(r=>r[0]&&r[1]).map(r=>({label:r[0],url:r[1]})),
-    works:rows('f-works').filter(r=>r[0]).map(r=>({title:r[0],note:r[1],images:r[2].split(',').map(x=>x.trim()).filter(Boolean)})),
+    works:[...$('f-works').querySelectorAll('.work-edit')].map(b=>({
+      title:b.querySelector('.w-title').value.trim(),note:b.querySelector('.w-note').value.trim(),
+      images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
     event:{name:$('f-ev-name').value,date:$('f-ev-date').value,venue:$('f-ev-venue').value,
       booth:$('f-ev-booth').value,boothName:$('f-ev-boothName').value,note:$('f-ev-note').value},
     commission:{status:$('f-com-status').value,title:$('f-com-title').value,body:$('f-com-body').value},
@@ -293,7 +355,7 @@ function readEditor(){
 $('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
 $('btn-close').onclick=()=>$('editor').classList.remove('open');
 $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
-$('add-work').onclick=()=>$('f-works').appendChild(rowInputs(['','',''],['標題','說明','圖片路徑，多張用逗號分開']));
+$('add-work').onclick=()=>$('f-works').appendChild(workRow({title:'',note:'',images:[]}));
 $('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（未儲存，客人仲未睇到）'};
 $('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
 function token(){const t=$('f-token').value.trim();if(t)localStorage.setItem('gh-token',t);return t}
@@ -316,21 +378,6 @@ $('btn-save').onclick=async()=>{
     st.textContent='儲存成功！等一兩分鐘，重新整理網站就會見到新內容。';
   }catch(e){st.textContent='儲存失敗：'+e.message}
 };
-$('f-image').addEventListener('change',async e=>{
-  const file=e.target.files[0];if(!file)return;
-  const st=$('editStatus');st.textContent='上載圖片中…';
-  try{
-    const buf=await file.arrayBuffer();
-    let bin='';const bytes=new Uint8Array(buf);
-    for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
-    const name=Date.now()+'-'+file.name.replace(/[^\w.\-]/g,'_');
-    await gh('/contents/images/'+name,{method:'PUT',body:JSON.stringify({
-      message:'Upload image '+name,content:btoa(bin),branch:'main'})});
-    const rows=$('f-works').querySelectorAll('.row');
-    if(rows.length){const inp=rows[rows.length-1].querySelectorAll('input')[2];inp.value=(inp.value.trim()?inp.value.trim()+',':'')+'images/'+name}
-    st.textContent='圖片上載成功，路徑已填入最後一件作品。記得撳「儲存到網站」。';
-  }catch(err){st.textContent='上載失敗：'+err.message}
-});
 
 /* 泡泡同捲動浮現 */
 (function(){
