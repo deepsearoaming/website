@@ -1468,7 +1468,7 @@ new MutationObserver(()=>document.querySelectorAll('img').forEach(i=>i.draggable
 
 /* 載入完成淡出 */
 (function(){const t=Date.now();
-  const done=()=>{const wait=Math.max(0,1200-(Date.now()-t));
+  const done=()=>{const wait=Math.max(0,500-(Date.now()-t));
     setTimeout(()=>$('loader').classList.add('done'),wait)};
   if(document.readyState==='complete')done();
   else addEventListener('load',done);
