@@ -207,6 +207,7 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 <label>最新消息（留空唔顯示）</label><input type="text" id="f-news">
 <label>簡介一句</label><input type="text" id="f-tagline">
 <label>關於我</label><textarea id="f-about"></textarea>
+<label>關於我圖片</label><div id="f-about-imgs"></div>
 <label>社交平台（名稱／連結）</label><div id="f-social"></div>
 <button class="btn small" id="add-social" type="button">＋加社交平台</button>
 <label>作品（每個 IP 一格，多張圖會自動輪播）</label><div id="f-works"></div>
@@ -248,7 +249,7 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 
 <section id="about" class="page active">
 <div class="news" id="newsBox"></div>
-<div class="card"><h2>關於我</h2><p id="aboutText"></p></div>
+<div class="card"><h2>關於我</h2><p id="aboutText"></p><div id="aboutImgs"></div></div>
 <div class="card" id="socialCard"><h2>社交平台</h2><div class="social" id="socialList"></div></div>
 <div class="card" id="worksCard"><h2>作品</h2>
 <div class="filterbar"><input type="text" id="workSearch" placeholder="搜尋作品標題…"><span id="yearBtns"></span></div>
@@ -371,6 +372,9 @@ function render(c){
     fav.href=c.avatar;
   }else av.style.display='none';
   $('aboutText').textContent=c.about||'';
+  const ai=$('aboutImgs');ai.innerHTML='';
+  const aimgs=normImgs(c.aboutImages);
+  if(aimgs.length)ai.appendChild(carousel(aimgs,'關於我'));
   const sl=$('socialList');sl.innerHTML='';
   (c.social||[]).forEach(s=>{const a=el('a',s.label);a.href=s.url;a.target='_blank';a.rel='noopener';sl.appendChild(a)});
   renderWorks(c);
@@ -499,6 +503,10 @@ function fillEditor(c){
   if(avatarPath){at.src=avatarPath;at.style.display='block'}else at.style.display='none';
   $('f-news').value=c.news||'';
   $('f-tagline').value=c.tagline||'';$('f-about').value=c.about||'';
+  const fai=$('f-about-imgs');fai.innerHTML='';
+  fai.appendChild(workRow({title:'關於我圖片',note:'',images:c.aboutImages||[]},'',''));
+  fai.querySelector('.w-title').style.display='none';
+  fai.querySelector('.w-note').style.display='none';
   const fs=$('f-social');fs.innerHTML='';
   (c.social||[]).forEach(s=>fs.appendChild(rowInputs([s.label,s.url],['名稱','連結'])));
   const fw=$('f-works');fw.innerHTML='';
@@ -519,6 +527,7 @@ function fillEditor(c){
 function readEditor(){
   const rows=id=>[...$(id).querySelectorAll('.row')].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim()));
   return {avatar:avatarPath,news:$('f-news').value.trim(),tagline:$('f-tagline').value.trim(),about:$('f-about').value,
+    aboutImages:JSON.parse($('f-about-imgs').querySelector('.work-edit').dataset.images||'[]'),
     social:rows('f-social').filter(r=>r[0]&&r[1]).map(r=>({label:r[0],url:r[1]})),
     works:[...$('f-works').querySelectorAll('.work-edit')].map(b=>({
       title:b.querySelector('.w-title').value.trim(),note:b.querySelector('.w-note').value.trim(),
