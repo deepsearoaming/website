@@ -527,6 +527,7 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 #shopSort{margin:6px 0}
 #aboutImgs .carousel-slide::after{content:none}
 #btn-cart-form{display:none}
+#btn-checkout{background:#f6c453;font-weight:900}
 
 #loader .now span{display:inline-block;animation:waveUp 1.2s ease-in-out infinite}
 @keyframes waveUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -691,7 +692,7 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <button id="cartFab" type="button" aria-label="購物車"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5b4326" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h7.9a1.5 1.5 0 0 0 1.5-1.2L20 7H6"/></svg><span class="n" id="cartFabN">0</span></button>
 <div class="card" id="cartCard"><div id="cartBar"><span id="cartSummary">購物車係空嘅</span></div>
 <input id="cartNote" placeholder="訂單備註（可選）" style="width:100%;margin:6px 0">
-<div class="row"><button class="btn" id="btn-cart-form" type="button">去填通販表單</button><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
+<div class="row"><button class="btn" id="btn-cart-form" type="button">去填通販表單</button><button class="btn" id="btn-checkout" type="button">結帳</button><button class="btn" id="btn-cart-copy" type="button">複製訂單</button>
 <button class="btn" id="btn-cart-clear" type="button">清空</button></div>
 <div id="cartList" class="muted"></div></div>
 
@@ -909,6 +910,7 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
 $('cartFab').onclick=e=>{e.stopPropagation();$('cartCard').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('cartCard')))$('cartCard').classList.remove('open')});
 $('btn-cart-form').onclick=()=>{const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank');else alert('表單連結未設定')};
+$('btn-checkout').onclick=async()=>{await $('btn-cart-copy').onclick();const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank')};
 $('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
 $('btn-cart-copy').onclick=async()=>{
   const txt=$('cartList').dataset.text||'';
