@@ -614,7 +614,6 @@ function renderShop(c){
     if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
     if(w.note)d.appendChild(el('p',w.note,'muted'));
     if(isSoldOut(w))d.appendChild(el('p','售完','stock-note'));
-    else if(stockLeft(w)!=null&&stockLeft(w)<=5)d.appendChild(el('p','剩 '+stockLeft(w)+' 件','stock-note'));
     const row=el('p',null,'qty');
     if((w.variants||[]).length){
       const pick=el('button','揀款','btn small');pick.type='button';
@@ -668,7 +667,6 @@ function openDetail(c,i){
   if(w.price)box.appendChild(el('span',priceText(w.price),'price-big'));
   if(w.note)box.appendChild(el('p',w.note));
   if(isSoldOut(w))box.appendChild(el('p','售完','stock-note'));
-  else if(stockLeft(w)!=null)box.appendChild(el('p','庫存剩 '+stockLeft(w)+' 件','stock-note'));
   let selVar=(w.variants||[])[0]||'';
   const row=el('p',null,'qty');
   const minus=el('button','−');minus.type='button';
