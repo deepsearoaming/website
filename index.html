@@ -837,7 +837,8 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
     const full=priceNum(w.price)*q,act=lineTotal(w,q);
     if(full>act)disc.push('折扣：'+w.title+(w.type?' '+w.type:'')+' -$'+(full-act))});
   let de=$('cartDiscount');if(!de){de=el('p');de.id='cartDiscount'}
-  de.innerHTML=disc.join('<br>');de.style.display=disc.length?'':'none';
+  const orig=(c.products||[]).reduce((a,w,i)=>a+priceNum(w.price)*cartQty(i),0);
+  de.innerHTML=(disc.length?'原價 HK$'+orig+'<br>'+disc.join('<br>'):'');de.style.display=disc.length?'':'none';
   $('cartSummary').innerHTML=count?'<span>總數 '+count+' 件</span><span>總價 HK$'+total+'</span>':'購物車係空嘅';
   $('cartFabN').textContent=count;
   $('btn-cart-copy').style.display=$('btn-cart-clear').style.display=count?'':'none';
