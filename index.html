@@ -673,7 +673,11 @@ const stockLeft=w=>(w.stock===''||w.stock==null)?null:parseInt(w.stock,10);
 const isSoldOut=w=>w.status==='售完'||stockLeft(w)===0||
   ((w.variants||[]).length&&(w.variants||[]).every(v=>varStock(w,v)===0));
 const lineTotal=(w,q)=>{const p=priceNum(w.price),a=priceNum(w.addOn);
+  const bq=parseInt(w.bundleQty,10),bp=priceNum(w.bundlePrice);
+  if(bq>1&&bp&&q>=bq)return Math.floor(q/bq)*bp+(q%bq)*p;
   return (w.addOn&&q>1)?p+a*(q-1):p*q};
+const priceNote=w=>(w.bundleQty&&w.bundlePrice?'（$'+priceNum(w.bundlePrice)+'@'+w.bundleQty+'）':
+  w.addOn?'（加購 '+priceText(w.addOn)+'@1）':'');
 const varStock=(w,v)=>{const m=(w.variantStock||{})[v];
   return (m===''||m==null)?null:parseInt(m,10)};
 function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
@@ -701,7 +705,7 @@ function renderShop(c){
     const h3=el('h3',w.title);
     if(w.type){const c=el('span',' '+w.type,'cat');h3.appendChild(c)}
     d.appendChild(h3);
-    if(w.price)d.appendChild(el('span',priceText(w.price)+(w.addOn?'（加購 '+priceText(w.addOn)+'@1）':''),'price-big'));
+    if(w.price)d.appendChild(el('span',priceText(w.price)+priceNote(w),'price-big'));
     if(w.note)d.appendChild(el('p',w.note,'muted'));
     if(isSoldOut(w))d.appendChild(el('p','售完','stock-note'));
     const row=el('p',null,'qty');
@@ -775,7 +779,7 @@ function openDetail(c,i,from){
   if(crumb)box.appendChild(el('p',crumb,'cat'));
   if(w.status)box.appendChild(el('span',w.status,'badge'));
   box.appendChild(el('h2',w.title));
-  if(w.price)box.appendChild(el('span',priceText(w.price)+(w.addOn?'（加購 '+priceText(w.addOn)+'@1）':''),'price-big'));
+  if(w.price)box.appendChild(el('span',priceText(w.price)+priceNote(w),'price-big'));
   if(w.note)box.appendChild(el('p',w.note));
   if(isSoldOut(w))box.appendChild(el('p','售完','stock-note'));
   let selVar=(w.variants||[])[0]||'';
@@ -840,7 +844,7 @@ function render(c){
     const h3=el('h3',w.title);
     if(w.type)h3.appendChild(el('span',' '+w.type,'cat'));
     d.appendChild(h3);
-    if(w.price)d.appendChild(el('span',priceText(w.price)+(w.addOn?'（加購 '+priceText(w.addOn)+'@1）':''),'price-big'));
+    if(w.price)d.appendChild(el('span',priceText(w.price)+priceNote(w),'price-big'));
     if(w.note)d.appendChild(el('p',w.note,'muted'));
     d.onclick=e=>{if(e.target.closest('.car-btn'))return;openDetail(c,i,'booth')};
     pl.appendChild(d)});
@@ -1031,7 +1035,13 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       const r5=el('div',null,'row');
       const addon=document.createElement('input');addon.type='text';addon.className='w-addon';
       addon.placeholder='加購價（第二件起，例如 20）';addon.value=w.addOn||'';
-      r5.appendChild(addon);body.appendChild(r5)}}
+      r5.appendChild(addon);body.appendChild(r5);
+      const r6=el('div',null,'row');
+      const bq=document.createElement('input');bq.type='number';bq.className='w-bundleqty';
+      bq.placeholder='組合數量（例如 3）';bq.min='2';bq.value=w.bundleQty||'';
+      const bp=document.createElement('input');bp.type='text';bp.className='w-bundleprice';
+      bp.placeholder='組合價（例如 50）';bp.value=w.bundlePrice||'';
+      r6.append(bq,bp);body.appendChild(r6)}}
   const thumbs=el('div',null,'thumbs');body.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
@@ -1180,6 +1190,8 @@ function readEditor(){
       stock:((b.querySelector('.w-stock')||{}).value||'').trim(),
       isNew:!!(b.querySelector('.w-new')||{}).checked,
       addOn:((b.querySelector('.w-addon')||{}).value||'').trim(),
+      bundleQty:((b.querySelector('.w-bundleqty')||{}).value||'').trim(),
+      bundlePrice:((b.querySelector('.w-bundleprice')||{}).value||'').trim(),
       images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value,link:$('f-mail-link').value.trim()}};
 }
