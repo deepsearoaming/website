@@ -705,7 +705,8 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <h2>結帳</h2><div id="checkoutList"></div>
 <p><input id="coName" placeholder="收件人" style="width:100%"></p>
 <p><input id="coPhone" placeholder="電話號碼" style="width:100%"></p>
-<p><input id="coAddr" placeholder="SF站點／智能櫃地址或編號" style="width:100%"></p>
+<p><input id="coAddr" placeholder="地址" style="width:100%"></p>
+<p>郵寄方式<br><label><input type="radio" name="coShip" value="平郵（+$20）" checked style="width:auto"> 平郵（+$20）</label> <label><input type="radio" name="coShip" value="順豐到付" style="width:auto"> 順豐到付</label></p>
 <p><select id="coPay" style="width:100%"><option>Alipay</option><option>PayMe</option><option>FPS</option></select></p>
 <p><input id="coNote" placeholder="備註（可選）" style="width:100%"></p>
 <button class="btn" id="btn-checkout-submit" type="button">複製訂單</button>
@@ -932,7 +933,7 @@ $('btn-checkout-submit').onclick=async()=>{
   const txt=$('cartList').dataset.text||'';if(!txt){alert('購物車係空嘅');return}
   const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total+
    '\n收件人：'+$('coName').value+'\n電話：'+$('coPhone').value+'\n地址：'+$('coAddr').value+
-   '\n付款：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
+   '\n郵寄：'+document.querySelector('input[name=coShip]:checked').value+'\n付款：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
   await navigator.clipboard.writeText(order);alert('訂單已複製，請私訊傳送')};
 $('btn-cart-clear').onclick=()=>{Object.keys(cart).forEach(k=>delete cart[k]);if(content)renderShop(content)};
 $('btn-cart-copy').onclick=async()=>{
