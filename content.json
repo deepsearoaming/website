@@ -172,6 +172,48 @@
           "title": ""
         }
       ]
+    },
+    {
+      "title": "打喊露",
+      "note": "",
+      "price": "10",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "明信片",
+      "images": [
+        {
+          "src": "images/1798480378125-63058.png",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "打喊露",
+      "note": "",
+      "price": "8",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "燙金小卡",
+      "images": [
+        {
+          "src": "images/1798480404501-74343.png",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "title": "賽車初音2023",
+      "note": "",
+      "price": "8",
+      "status": "販售中",
+      "ip": "VOCALOID",
+      "type": "燙金小卡",
+      "images": [
+        {
+          "src": "images/1798480438861-74342.png",
+          "title": ""
+        }
+      ]
     }
   ],
   "mail": {
