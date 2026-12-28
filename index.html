@@ -709,7 +709,7 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <p>郵寄方式<br><label><input type="radio" name="coShip" value="平郵（+$20）" checked style="width:auto"> 平郵（+$20）</label> <label><input type="radio" name="coShip" value="順豐到付" style="width:auto"> 順豐到付</label></p>
 <p><select id="coPay" style="width:100%"><option>Alipay HK</option><option>PayME</option></select></p>
 <p><input id="coNote" placeholder="備註（可選）" style="width:100%"></p>
-<button class="btn" id="btn-checkout-submit" type="button">複製訂單</button>
+<button class="btn" id="btn-checkout-submit" type="button">複製訂單</button> <button class="btn" id="btn-order-submit" type="button">提交訂單</button>
 </div></section>
 <section id="commission" class="page">
 <div class="card">
@@ -928,6 +928,9 @@ $('btn-cart-form').onclick=()=>{const link=content&&content.mail&&content.mail.l
 $('btn-checkout').onclick=()=>{$('cartCard').classList.remove('open');
   $('checkoutList').innerHTML=$('cartList').innerHTML+'<p>'+$('cartSummary').textContent+'</p>';
   showPage('checkout');scrollTo(0,0)};
+$('btn-order-submit').onclick=()=>{const txt=$('cartList').dataset.text||'';if(!txt){alert('購物車係空嘅');return}
+  const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total+'\n收件人：'+$('coName').value+'\n電話：'+$('coPhone').value+'\n地址：'+$('coAddr').value+'\n郵寄：'+document.querySelector('input[name=coShip]:checked').value+'\n付款：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
+  window.open('https://github.com/deepsearoaming/website/issues/new?title='+encodeURIComponent('新訂單')+'&body='+encodeURIComponent(order),'_blank')};
 $('btn-checkout-back').onclick=()=>showPage('shop');
 $('btn-checkout-submit').onclick=async()=>{
   const txt=$('cartList').dataset.text||'';if(!txt){alert('購物車係空嘅');return}
