@@ -348,6 +348,11 @@ footer{margin-top:270px}
 .work-edit .fold-head{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 
 footer{margin-top:390px}
+
+.var-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.var-row button{border:2px solid #a8d8e6;background:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;color:#1f7a94}
+.var-row button.on{background:#a8d8e6;color:#fff}
+.stock-note{color:#c0392b;font-weight:800}
 </style>
 </head>
 <body class="page-about">
@@ -580,6 +585,10 @@ function renderWorks(c){
 }
 
 const cart={};
+const cartKey=(i,v)=>i+'::'+(v||'');
+const cartQty=i=>Object.keys(cart).filter(k=>k.startsWith(i+'::')).reduce((a,k)=>a+cart[k],0);
+const stockLeft=w=>(w.stock===''||w.stock==null)?null:parseInt(w.stock,10);
+const isSoldOut=w=>w.status==='售完'||stockLeft(w)===0;
 function priceText(p){p=String(p||'').trim();return /^[\d.,]+$/.test(p)?'$'+p:p}
 function priceNum(p){const m=String(p||'').replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0}
 let shopIp='',shopType='';
@@ -604,14 +613,26 @@ function renderShop(c){
     d.appendChild(h3);
     if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
     if(w.note)d.appendChild(el('p',w.note,'muted'));
+    if(isSoldOut(w))d.appendChild(el('p','售完','stock-note'));
+    else if(stockLeft(w)!=null&&stockLeft(w)<=5)d.appendChild(el('p','剩 '+stockLeft(w)+' 件','stock-note'));
     const row=el('p',null,'qty');
-    const minus=el('button','−');minus.type='button';
-    const num=el('span',String(cart[i]||0));
-    const plus=el('button','＋');plus.type='button';
-    if(w.status==='售完'){plus.disabled=true;minus.disabled=true}
-    minus.onclick=()=>{cart[i]=Math.max(0,(cart[i]||0)-1);num.textContent=cart[i];renderCart(c)};
-    plus.onclick=()=>{cart[i]=(cart[i]||0)+1;num.textContent=cart[i];renderCart(c)};
-    row.append(minus,num,plus);d.appendChild(row);
+    if((w.variants||[]).length){
+      const pick=el('button','揀款','btn small');pick.type='button';
+      pick.onclick=()=>openDetail(c,i);row.appendChild(pick);
+      const n=cartQty(i);if(n)row.appendChild(el('span',' 已揀 '+n+' 件'));
+    }else{
+      const key=cartKey(i,'');
+      const minus=el('button','−');minus.type='button';
+      const num=el('span',String(cart[key]||0));
+      const plus=el('button','＋');plus.type='button';
+      if(isSoldOut(w)){plus.disabled=true;minus.disabled=true}
+      minus.onclick=()=>{cart[key]=Math.max(0,(cart[key]||0)-1);num.textContent=cart[key];renderCart(c)};
+      plus.onclick=()=>{const lim=stockLeft(w);
+        if(lim!=null&&cartQty(i)>=lim){alert('庫存只剩 '+lim+' 件');return}
+        cart[key]=(cart[key]||0)+1;num.textContent=cart[key];renderCart(c)};
+      row.append(minus,num,plus);
+    }
+    d.appendChild(row);
     d.onclick=e=>{if(e.target.closest('.qty')||e.target.closest('.car-btn'))return;openDetail(c,i)};
     sl.appendChild(d)});
   if(!(c.products||[]).length)sl.appendChild(el('p','商品整理中','muted'));
@@ -619,9 +640,11 @@ function renderShop(c){
 }
 function renderCart(c){
   const lines=[];let total=0,count=0;
-  (c.products||[]).forEach((w,i)=>{const q=cart[i]||0;if(!q)return;
-    const sub=priceNum(w.price)*q;total+=sub;count+=q;
-    lines.push(w.title+' × '+q+(w.price?'（'+w.price+'）':''))});
+  (c.products||[]).forEach((w,i)=>{
+    Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
+      const q=cart[k];if(!q)return;const v=k.slice(String(i).length+2);
+      total+=priceNum(w.price)*q;count+=q;
+      lines.push(w.title+(v?'（'+v+'）':'')+' × '+q+(w.price?'（'+priceText(w.price)+'）':''))})});
   $('cartSummary').textContent=count?('共 '+count+' 件，合計 HK$'+total):'購物車係空嘅';
   $('cartList').textContent=lines.join('\n');
   $('cartList').dataset.total=total;
@@ -644,13 +667,28 @@ function openDetail(c,i){
   box.appendChild(el('h2',w.title));
   if(w.price)box.appendChild(el('span',priceText(w.price),'price-big'));
   if(w.note)box.appendChild(el('p',w.note));
+  if(isSoldOut(w))box.appendChild(el('p','售完','stock-note'));
+  else if(stockLeft(w)!=null)box.appendChild(el('p','庫存剩 '+stockLeft(w)+' 件','stock-note'));
+  let selVar=(w.variants||[])[0]||'';
   const row=el('p',null,'qty');
   const minus=el('button','−');minus.type='button';
-  const num=el('span',String(cart[i]||0));
+  const num=el('span','0');
   const plus=el('button','＋');plus.type='button';
-  if(w.status==='售完'){plus.disabled=true;minus.disabled=true}
-  minus.onclick=()=>{cart[i]=Math.max(0,(cart[i]||0)-1);num.textContent=cart[i];renderCart(c)};
-  plus.onclick=()=>{cart[i]=(cart[i]||0)+1;num.textContent=cart[i];renderCart(c)};
+  const sync=()=>{num.textContent=cart[cartKey(i,selVar)]||0};
+  if((w.variants||[]).length){
+    const vr=el('div',null,'var-row');
+    w.variants.forEach(v=>{const b=el('button',v);b.type='button';
+      if(v===selVar)b.className='on';
+      b.onclick=()=>{selVar=v;[...vr.children].forEach(x=>x.classList.toggle('on',x===b));sync()};
+      vr.appendChild(b)});
+    box.appendChild(vr);
+  }
+  if(isSoldOut(w)){plus.disabled=true;minus.disabled=true}
+  minus.onclick=()=>{const k=cartKey(i,selVar);cart[k]=Math.max(0,(cart[k]||0)-1);sync();renderCart(c)};
+  plus.onclick=()=>{const lim=stockLeft(w);
+    if(lim!=null&&cartQty(i)>=lim){alert('庫存只剩 '+lim+' 件');return}
+    const k=cartKey(i,selVar);cart[k]=(cart[k]||0)+1;sync();renderCart(c)};
+  sync();
   row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row);
   showPage('detail');
   scrollTo(0,0);
@@ -801,7 +839,15 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
       ip.placeholder='IP（例如 VOCALOID）';ip.value=w.ip||'';ip.setAttribute('list','ipList');
       const tp=document.createElement('input');tp.type='text';tp.className='w-type';
       tp.placeholder='製品種類（例如 立牌）';tp.value=w.type||'';tp.setAttribute('list','typeList');
-      r3.append(ip,tp);body.appendChild(r3)}}
+      r3.append(ip,tp);body.appendChild(r3);
+      const r4=el('div',null,'row');
+      const vars=document.createElement('input');vars.type='text';vars.className='w-variants';
+      vars.placeholder='款式（用、分隔，例如 初音、鈴、連）';
+      vars.value=(w.variants||[]).join('、');
+      const stock=document.createElement('input');stock.type='number';stock.className='w-stock';
+      stock.placeholder='庫存（留空=不限）';stock.min='0';
+      stock.value=(w.stock==null?'':w.stock);
+      r4.append(vars,stock);body.appendChild(r4)}}
   const thumbs=el('div',null,'thumbs');body.appendChild(thumbs);
   const draw=()=>{
     thumbs.innerHTML='';
@@ -944,6 +990,8 @@ function readEditor(){
       status:(b.querySelector('.w-status')||{}).value||'販售中',
       ip:(b.querySelector('.w-ip')||{}).value?b.querySelector('.w-ip').value.trim():'',
       type:(b.querySelector('.w-type')||{}).value?b.querySelector('.w-type').value.trim():'',
+      variants:((b.querySelector('.w-variants')||{}).value||'').split(/[、,，]/).map(x=>x.trim()).filter(Boolean),
+      stock:((b.querySelector('.w-stock')||{}).value||'').trim(),
       images:JSON.parse(b.dataset.images||'[]')})).filter(w=>w.title),
     mail:{title:$('f-mail-title').value,body:$('f-mail-body').value,link:$('f-mail-link').value.trim()}};
 }
