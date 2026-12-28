@@ -507,6 +507,7 @@ function fillEditor(c){
   fai.appendChild(workRow({title:'關於我圖片',note:'',images:c.aboutImages||[]},'',''));
   fai.querySelector('.w-title').style.display='none';
   fai.querySelector('.w-note').style.display='none';
+  fai.querySelectorAll('.row .btn').forEach(b=>b.style.display='none');
   const fs=$('f-social');fs.innerHTML='';
   (c.social||[]).forEach(s=>fs.appendChild(rowInputs([s.label,s.url],['名稱','連結'])));
   const fw=$('f-works');fw.innerHTML='';
