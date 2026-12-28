@@ -835,7 +835,7 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
   const disc=[];
   (c.products||[]).forEach((w,i)=>{const q=cartQty(i);if(!q)return;
     const full=priceNum(w.price)*q,act=lineTotal(w,q);
-    if(full>act)disc.push('+w.title+(w.type?' '+w.type:'')+(w.bundleQty?'（$'+priceNum(w.bundlePrice)+'@'+w.bundleQty+'）':w.addOn?'（加購 '+priceText(w.addOn)+'@1）':'')+' -$'+(full-act))});
+    if(full>act)disc.push(w.title+(w.type?' '+w.type:'')+(w.bundleQty?'（$'+priceNum(w.bundlePrice)+'@'+w.bundleQty+'）':w.addOn?'（加購 '+priceText(w.addOn)+'@1）':'')+' -$'+(full-act))});
   let de=$('cartDiscount');if(!de){de=el('p');de.id='cartDiscount'}
   const orig=(c.products||[]).reduce((a,w,i)=>a+priceNum(w.price)*cartQty(i),0);
   de.innerHTML=(disc.length?'原價 HK$'+orig+'<br>'+disc.join('<br>'):'');de.style.display=disc.length?'':'none';
@@ -881,7 +881,7 @@ $('btn-cart-copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(order);alert('訂單已複製，私訊我或者填通販表單貼上就得')}
   catch(e){prompt('複製訂單',order)}};
 
-function openDetail(c,i,from){
+function openDetail(c,i,from){window._detailI=i;window._detailFrom=from;
   window._detailScroll=scrollY;
   if(from==='booth')window._boothScroll=scrollY;
   $('btn-detail-back').textContent=(from==='booth'?'← 返回商品一覽':'← 返回商店');
@@ -1025,7 +1025,7 @@ $('btn-lang').onclick=()=>{LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang
 
 /* 自動翻譯內容 */
 
-const NAME_DICT={'初音未來':'Hatsune Miku','鏡音鈴':'Kagamine Rin','鏡音連':'Kagamine Len','鏡音雙子':'Kagamine Twins',
+const NAME_DICT={'初音未來打喊露':'Hatsune Miku Yawning','打喊露':'Yawning','初音未來':'Hatsune Miku','鏡音鈴':'Kagamine Rin','鏡音連':'Kagamine Len','鏡音雙子':'Kagamine Twins',
 '巡音流歌':'Megurine Luka','天馬司':'Tsukasa Tenma','鳳笑夢情人節':'Emu Otori Valentine','鳳笑夢':'Emu Otori','草薙寧寧':'Nene Kusanagi','神代類':'Rui Kamishiro',
 '星乃一歌':'Ichika Hoshino','天馬咲希':'Saki Tenma','望月穗波':'Honami Mochizuki','日野森志步':'Shiho Hinomori',
 '花里實乃里':'Minori Hanasato','桐谷遙':'Haruka Kiritani','桃井愛莉':'Airi Momoi','日野森雫':'Shizuku Hinomori',
@@ -1427,7 +1427,9 @@ $('btn-save').onclick=async()=>{
     close();
     if(b.dataset.edit){$('editor').classList.add('open');
       $('editor').scrollIntoView({behavior:'smooth'});return}
-    if(b.id==='btn-lang'){LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);if(content)render(content);applyLang();showPage(document.querySelector('section.page.active')?.id||'about');autoTranslate();return}
+    if(b.id==='btn-lang'){LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);if(content)render(content);applyLang();const cur=document.querySelector('section.page.active')?.id||'about';
+      if(cur==='detail'&&window._detailI!=null)openDetail(content,window._detailI,window._detailFrom||'shop');else showPage(cur);
+      autoTranslate();return}
     showPage(b.dataset.go);
   });
 })();
