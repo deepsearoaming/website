@@ -1,6 +1,9 @@
 {
+  "avatar": "",
+  "news": "RG34 通販開放中",
   "tagline": "我是深海漫遊（Deepsearoaming），也可以叫我塩（salt）！",
   "about": "不定時開放委託\n\n主要創作 Project SEKAI 和 VOCALOID 的作品，也會在同人展出攤，攤位名為「深海旅館」",
+  "aboutImages": [],
   "social": [
     {
       "label": "Instagram",
@@ -95,6 +98,8 @@
     "status": "暫停接單",
     "title": "",
     "body": "",
+    "process": "",
+    "terms": "",
     "items": [
       {
         "title": "抱娃頭像",
@@ -120,8 +125,10 @@
       }
     ]
   },
+  "products": [],
   "mail": {
     "title": "通販資訊",
-    "body": "RG34 場後通販表單開放中，截止時間為 2027年1月3日 23:59"
+    "body": "RG34 場後通販表單開放中，截止時間為 2027年1月3日 23:59",
+    "link": ""
   }
 }
