@@ -162,9 +162,23 @@ img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit
 .soldout{opacity:.55}.soldout img{filter:grayscale(.7)}
 #qrBox{text-align:center}#qrBox img,#qrBox canvas{margin:10px auto}
 .share-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+
+/* 載入動畫 */
+#loader{position:fixed;inset:0;z-index:200;background:var(--cream);display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:18px;transition:opacity .5s ease}
+#loader.done{opacity:0;pointer-events:none}
+#loader .name{font-size:34px;font-weight:900;color:#6e4c0d;letter-spacing:.08em;animation:floaty 1.6s ease-in-out infinite}
+#loader .dots{display:flex;gap:9px}
+#loader .dots span{width:13px;height:13px;border-radius:50%;animation:bounce 1s ease-in-out infinite}
+#loader .dots span:nth-child(1){background:var(--blue)}
+#loader .dots span:nth-child(2){background:var(--mint);animation-delay:.15s}
+#loader .dots span:nth-child(3){background:var(--yellow);animation-delay:.3s}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@media (prefers-reduced-motion:reduce){#loader{display:none}}
 </style>
 </head>
 <body>
+<div id="loader"><div class="name">深海漫遊</div><div class="dots"><span></span><span></span><span></span></div></div>
 
 <div id="lightbox" role="dialog" aria-label="全屏圖片">
 <img id="lbImg" alt="">
@@ -665,6 +679,15 @@ document.addEventListener('dragstart',e=>{
 document.querySelectorAll('img').forEach(i=>i.draggable=false);
 new MutationObserver(()=>document.querySelectorAll('img').forEach(i=>i.draggable=false))
   .observe(document.body,{childList:true,subtree:true});
+
+/* 載入完成淡出 */
+(function(){const t=Date.now();
+  const done=()=>{const wait=Math.max(0,650-(Date.now()-t));
+    setTimeout(()=>$('loader').classList.add('done'),wait)};
+  if(document.readyState==='complete')done();
+  else addEventListener('load',done);
+  setTimeout(()=>$('loader').classList.add('done'),4000);
+})();
 </script>
 </body>
 </html>
