@@ -819,7 +819,7 @@ function renderCart(c){
       const del=el('button','✕','btn small cart-del');del.type='button';
       del.onclick=()=>{cart[k]=0;renderShop(c);renderCart(c)};
       const ctrl=el('span',null,'cart-ctrl');ctrl.append(dec,el('span','× '+q),inc);row.append(ctrl,del);
-      if(w.price)row.appendChild(el('span',priceText(w.price)+(w.bundleQty&&cartQty(i)>=+w.bundleQty?'（組合價已計）':'')));
+      if(w.price)row.appendChild(el('span',(w.bundleQty&&cartQty(i)>=+w.bundleQty?'$'+priceNum(w.bundlePrice)+'@'+w.bundleQty:priceText(w.price))));
       cl.appendChild(row)})});
   cl.dataset.total=total;
 }
