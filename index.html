@@ -497,6 +497,10 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 #cartList{overflow:visible;flex:none}
 
 #cartBar{position:static!important}
+
+.var-row button{position:relative}
+.var-n{position:absolute;top:-8px;right:-6px;background:#e5484d;color:#fff;border-radius:999px;
+ min-width:22px;height:22px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
 </style>
 </head>
 <body class="page-about">
@@ -875,10 +879,13 @@ function openDetail(c,i,from){
   const minus=el('button','−');minus.type='button';
   const num=el('span','0');
   const plus=el('button','＋');plus.type='button';
-  const sync=()=>{num.textContent=cart[cartKey(i,selVar)]||0};
+  const sync=()=>{num.textContent=cart[cartKey(i,selVar)]||0;
+    [...box.querySelectorAll('.var-row button')].forEach((b,j)=>{const v=w.variants[j];let bd=b.querySelector('.var-n');const n=cart[cartKey(i,v)]||0;
+      if(n){if(!bd){bd=el('span','','var-n');b.appendChild(bd)}bd.textContent=n}else if(bd)bd.remove()})};
   if((w.variants||[]).length){
     const vr=el('div',null,'var-row');
     w.variants.forEach(v=>{const b=el('button',v+(varStock(w,v)===0?'（售完）':''));b.type='button';
+      const vn=cart[cartKey(i,v)]||0;if(vn)b.appendChild(el('span',''+vn,'var-n'));
       if(varStock(w,v)===0)b.disabled=true;
       if(v===selVar)b.className='on';
       b.onclick=()=>{selVar=v;[...vr.children].forEach(x=>x.classList.toggle('on',x===b));sync()};
