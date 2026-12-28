@@ -929,12 +929,15 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
       seen+=q;
       cl.appendChild(row)})});
   cl.dataset.total=total;
+  if($('checkout').classList.contains('on')&&!$('checkoutList').contains(cl))$('btn-checkout').onclick();
 }
 $('cartFab').onclick=e=>{e.stopPropagation();$('cartCard').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.composedPath().includes($('cartCard')))$('cartCard').classList.remove('open')});
 $('btn-cart-form').onclick=()=>{const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank');else alert('表單連結未設定')};
 $('btn-checkout').onclick=()=>{$('cartCard').classList.remove('open');
-  $('checkoutList').innerHTML=$('cartList').innerHTML+'<p style="border-top:2px solid #e8d9a8;padding-top:10px;text-align:right;font-size:22px;font-weight:900">'+$('cartSummary').textContent+'</p><p style="border-top:2px solid #e8d9a8;padding-top:10px;font-weight:900">送貨資料</p>';
+  $('checkoutList').innerHTML='';$('checkoutList').append($('cartList'));
+  const sm=el('p',null);sm.innerHTML=$('cartSummary').innerHTML;sm.style.cssText='border-top:2px solid #e8d9a8;padding-top:10px;text-align:right;font-size:22px;font-weight:900';$('checkoutList').appendChild(sm);
+  const dh=el('p','送貨資料');dh.style.cssText='border-top:2px solid #e8d9a8;padding-top:10px;font-weight:900';$('checkoutList').appendChild(dh);
   showPage('checkout');scrollTo(0,0)};
 $('btn-order-submit').onclick=()=>{const txt=$('cartList').dataset.text||'';if(!txt){alert('購物車係空嘅');return}
   const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total+'\n收件人：'+$('coName').value+'\n電話：'+$('coPhone').value+'\n地址：'+$('coAddr').value+'\n郵寄：'+document.querySelector('input[name=coShip]:checked').value+'\n包裝：'+document.querySelector('input[name=coPack]:checked').value+'\n付款：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
