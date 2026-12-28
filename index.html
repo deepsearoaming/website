@@ -769,7 +769,8 @@ function render(c){
   $('evName').textContent=c.event.name;$('evBooth').textContent=c.event.booth;
   $('evBoothName').textContent=c.event.boothName;$('evDate').textContent=c.event.date;
   $('evVenue').textContent=c.event.venue;$('evNote').textContent=c.event.note;
-  $('evNote').appendChild($('mailLinkWrap'));
+  if(!window._mailWrap)window._mailWrap=$('mailLinkWrap');
+  if(window._mailWrap)$('evNote').appendChild(window._mailWrap);
   const nb=$('newsBox');
   if(c.news){nb.textContent='📢 '+c.news;nb.style.display='block'}else nb.style.display='none';
   $('mailTitle').textContent=c.mail.title;$('mailBody').textContent=c.mail.body;
