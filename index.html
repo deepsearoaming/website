@@ -396,7 +396,7 @@ footer{margin-top:56px}
 #booth .ev-title h2{line-height:1.15;margin:4px 0 0}
 #booth dl{margin:6px 0 0}
 #booth dt,#booth dd{margin:2px 0}
-#mailLinkWrap{margin:8px 0 0 10px;vertical-align:middle}
+#mailLinkWrap{display:inline-block;margin:0 0 0 10px;vertical-align:middle}
 #mailLink{padding:8px 20px;font-size:15px}
 </style>
 </head>
@@ -763,6 +763,7 @@ function render(c){
   $('evName').textContent=c.event.name;$('evBooth').textContent=c.event.booth;
   $('evBoothName').textContent=c.event.boothName;$('evDate').textContent=c.event.date;
   $('evVenue').textContent=c.event.venue;$('evNote').textContent=c.event.note;
+  $('evNote').appendChild($('mailLinkWrap'));
   const nb=$('newsBox');
   if(c.news){nb.textContent='📢 '+c.news;nb.style.display='block'}else nb.style.display='none';
   $('mailTitle').textContent=c.mail.title;$('mailBody').textContent=c.mail.body;
