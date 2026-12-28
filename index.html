@@ -123,6 +123,9 @@ section.page.active{animation:popIn .45s ease both}
  font-size:19px;text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none}
 .thumb input{width:92px;margin-top:5px;font:inherit;font-size:13px;padding:4px 7px;
  border:2px solid #e5d9b0;border-radius:9px;background:#fffdf4;color:var(--ink)}
+
+/* 防下載 */
+img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -497,6 +500,15 @@ $('lightbox').addEventListener('touchstart',e=>{lbStartX=e.touches[0].clientX},{
 $('lightbox').addEventListener('touchend',e=>{if(lbStartX===null)return;
   const dx=e.changedTouches[0].clientX-lbStartX;
   if(Math.abs(dx)>40)(dx<0?$('lbNext'):$('lbPrev')).click();lbStartX=null},{passive:true});
+
+/* 禁止右鍵／長按／拖曳下載圖片 */
+document.addEventListener('contextmenu',e=>{
+  if(e.target.tagName==='IMG'||e.target.closest('#lightbox'))e.preventDefault();});
+document.addEventListener('dragstart',e=>{
+  if(e.target.tagName==='IMG')e.preventDefault();});
+document.querySelectorAll('img').forEach(i=>i.draggable=false);
+new MutationObserver(()=>document.querySelectorAll('img').forEach(i=>i.draggable=false))
+  .observe(document.body,{childList:true,subtree:true});
 </script>
 </body>
 </html>
