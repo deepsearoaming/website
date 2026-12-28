@@ -142,6 +142,7 @@
       "variantStock": {},
       "stock": "",
       "isNew": true,
+      "addOn": "",
       "images": [
         {
           "src": "images/1798477615271-74337.jpg",
@@ -160,6 +161,7 @@
       "variantStock": {},
       "stock": "",
       "isNew": true,
+      "addOn": "",
       "images": [
         {
           "src": "images/1798477638441-74355.jpg",
@@ -178,6 +180,7 @@
       "variantStock": {},
       "stock": "",
       "isNew": false,
+      "addOn": "",
       "images": [
         {
           "src": "images/1798477667527-72248.png",
@@ -196,6 +199,7 @@
       "variantStock": {},
       "stock": "",
       "isNew": false,
+      "addOn": "",
       "images": [
         {
           "src": "images/1798480378125-63058.png",
@@ -214,6 +218,7 @@
       "variantStock": {},
       "stock": "",
       "isNew": false,
+      "addOn": "",
       "images": [
         {
           "src": "images/1798480404501-74343.png",
@@ -232,6 +237,7 @@
       "variantStock": {},
       "stock": "",
       "isNew": false,
+      "addOn": "",
       "images": [
         {
           "src": "images/1798480438861-74342.png",
@@ -268,6 +274,7 @@
       },
       "stock": "",
       "isNew": true,
+      "addOn": "20",
       "images": [
         {
           "src": "images/1798482710120-74339.jpg",
