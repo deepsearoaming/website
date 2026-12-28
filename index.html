@@ -596,7 +596,7 @@ function openDetail(c,i){
   plus.onclick=()=>{cart[i]=(cart[i]||0)+1;num.textContent=cart[i];renderCart(c)};
   row.append(minus,num,plus,el('span',' 加入購物車'));box.appendChild(row);
   showPage('detail');
-  scrollTo({top:0,behavior:'smooth'});
+  scrollTo(0,0);
 }
 $('btn-detail-back').onclick=()=>{
   showPage('shop');
@@ -922,8 +922,6 @@ $('btn-save').onclick=async()=>{
     if(b.dataset.edit){$('editor').classList.add('open');
       $('editor').scrollIntoView({behavior:'smooth'});return}
     showPage(b.dataset.go);
-    const target=b.dataset.anchor?$(b.dataset.anchor):$(b.dataset.go);
-    setTimeout(()=>target&&target.scrollIntoView({behavior:'smooth',block:'start'}),60);
   });
 })();
 
