@@ -449,6 +449,10 @@ body.page-shop #cartFab,body.page-detail #cartFab{display:flex}
  min-width:22px;height:22px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 5px}
 #cartCard{display:none}
 body.page-shop #cartCard.open,body.page-detail #cartCard.open{display:block;position:fixed;left:12px;right:12px;bottom:86px;z-index:59;max-height:60vh;overflow:auto}
+
+#cartCard.open{display:flex;flex-direction:column}
+#cartBar{order:1}#cartList{order:2;overflow:auto}
+#cartCard .row{order:3}#cartGift{order:4}
 </style>
 </head>
 <body class="page-about">
@@ -789,7 +793,7 @@ function renderCart(c){
       const del=el('button','✕','btn small');del.type='button';
       del.onclick=()=>{cart[k]=0;renderShop(c);renderCart(c)};
       row.append(dec,el('span','× '+q),inc,del);
-      if(w.price)row.appendChild(el('span',priceText(w.price)));
+      if(w.price)row.appendChild(el('span',priceText(w.price)+(w.bundleQty&&cartQty(i)>=+w.bundleQty?'（組合價已計）':'')));
       cl.appendChild(row)})});
   cl.dataset.total=total;
 }
