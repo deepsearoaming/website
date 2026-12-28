@@ -826,7 +826,7 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
       if(imgs.length){const im=document.createElement('img');im.src=imgs[0].src;im.alt='';row.appendChild(im)}
       row.appendChild(el('span',w.title+(w.type?' '+w.type:'')+(v?'（'+v+'）':''),'ct'));
       const dec=el('button','−','btn small');dec.type='button';
-      dec.onclick=()=>{cart[k]=Math.max(0,q-1);renderShop(c);renderCart(c)};
+      dec.onclick=()=>{cart[k]=Math.max(1,q-1);renderShop(c);renderCart(c)};
       const inc=el('button','＋','btn small');inc.type='button';
       inc.onclick=()=>{const lim=v?varStock(w,v):stockLeft(w);
         if(lim!=null&&q>=lim){alert('庫存只剩 '+lim+' 件');return}
