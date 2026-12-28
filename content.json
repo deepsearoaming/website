@@ -1,5 +1,5 @@
 {
-  "tagline": "您好！我是深海漫遊（Deepsearoaming），也可以叫我塩（salt）！",
+  "tagline": "我是深海漫遊（Deepsearoaming），也可以叫我塩！",
   "about": "不定時開放委託\n\n主要創作 Project SEKAI 和 VOCALOID 的作品，也會在同人展出攤，攤位名為「深海旅館」",
   "social": [
     {
@@ -26,19 +26,23 @@
       "images": [
         {
           "src": "images/1798469119772-71722.png",
-          "title": "魔法未來2026"
+          "title": "魔法未來",
+          "year": "2026"
         },
         {
           "src": "images/1798469711682-73663.png",
-          "title": "聖誕節2026"
+          "title": "聖誕節",
+          "year": "2026"
         },
         {
           "src": "images/1798469715247-73907.png",
-          "title": "鏡音生日2026"
+          "title": "鏡音生日",
+          "year": "2026"
         },
         {
           "src": "images/1798469718253-62974.png",
-          "title": "Miku打喊露"
+          "title": "Miku打喊露",
+          "year": "2026"
         }
       ]
     },
@@ -48,27 +52,33 @@
       "images": [
         {
           "src": "images/1798469074841-72248.png",
-          "title": "Emu情人節"
+          "title": "Emu情人節",
+          "year": "2024"
         },
         {
           "src": "images/1798469686233-29558.png",
-          "title": "W×S"
+          "title": "W×S",
+          "year": "2024"
         },
         {
           "src": "images/1798469690811-29556.png",
-          "title": "L/n"
+          "title": "L/n",
+          "year": "2024"
         },
         {
           "src": "images/1798469694335-29555.png",
-          "title": "25時"
+          "title": "25時",
+          "year": "2024"
         },
         {
           "src": "images/1798469698229-29557.png",
-          "title": "MMJ"
+          "title": "MMJ",
+          "year": "2024"
         },
         {
           "src": "images/1798469702289-29559.png",
-          "title": "VBS"
+          "title": "VBS",
+          "year": "2024"
         }
       ]
     }
