@@ -21,6 +21,16 @@
   ],
   "works": [
     {
+      "title": "VOCALOID",
+      "note": "作品整理中",
+      "images": [
+        "images/1798469119772-71722.png",
+        "images/1798469711682-73663.png",
+        "images/1798469715247-73907.png",
+        "images/1798469718253-62974.png"
+      ]
+    },
+    {
       "title": "Project SEKAI",
       "note": "作品整理中",
       "images": [
@@ -30,16 +40,6 @@
         "images/1798469694335-29555.png",
         "images/1798469698229-29557.png",
         "images/1798469702289-29559.png"
-      ]
-    },
-    {
-      "title": "VOCALOID",
-      "note": "作品整理中",
-      "images": [
-        "images/1798469119772-71722.png",
-        "images/1798469711682-73663.png",
-        "images/1798469715247-73907.png",
-        "images/1798469718253-62974.png"
       ]
     }
   ],
@@ -53,7 +53,7 @@
   },
   "commission": {
     "status": "",
-    "title": "委託",
+    "title": "抱娃頭像",
     "body": "",
     "items": []
   },
