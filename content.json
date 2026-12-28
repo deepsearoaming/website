@@ -240,7 +240,9 @@
       "status": "販售中",
       "ip": "VOCALOID",
       "type": "鍵帽",
-      "variants": [],
+      "variants": [
+        "7"
+      ],
       "stock": "",
       "isNew": true,
       "images": [
