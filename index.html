@@ -483,6 +483,8 @@ body.page-shop #cartCard.open,body.page-detail #cartCard.open{display:block;posi
 .rel-grid .carousel-slide img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;max-height:none}
 
 .bundle-price{color:#e5484d;font-weight:900}
+
+body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){display:none!important}
 </style>
 </head>
 <body class="page-about">
@@ -725,7 +727,7 @@ function renderWorks(c){
   if(!wl.children.length)wl.appendChild(el('p','冇符合嘅作品','muted'));
 }
 
-const cart={};
+const cart=JSON.parse(localStorage.getItem('cart')||'{}');
 const cartKey=(i,v)=>i+'::'+(v||'');
 const cartQty=i=>Object.keys(cart).filter(k=>k.startsWith(i+'::')).reduce((a,k)=>a+cart[k],0);
 const stockLeft=w=>(w.stock===''||w.stock==null)?null:parseInt(w.stock,10);
@@ -790,7 +792,7 @@ function renderShop(c){
   if(!(c.products||[]).length)sl.appendChild(el('p','商品整理中','muted'));
   renderCart(c);
 }
-function renderCart(c){
+function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
   const lines=[];let total=0,count=0;
   (c.products||[]).forEach((w,i)=>{
     total+=lineTotal(w,cartQty(i));
