@@ -331,6 +331,14 @@ body:not(.page-about) header h1{margin-left:-44px}
 .work-edit .fold-head .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .work-edit.folded .fold-body{display:none}
 #prodSearch{width:100%;padding:10px 14px;border:2px solid #e5d9b0;border-radius:999px;font:inherit;margin-bottom:10px;box-sizing:border-box}
+
+#productList{grid-template-columns:repeat(2,1fr);gap:22px 14px}
+#productList .work{border:none;padding:0;background:none;text-align:left;cursor:pointer}
+#productList .carousel{border-radius:6px;overflow:hidden;background:#f4f6f7}
+#productList .carousel-slide img{width:100%;aspect-ratio:1;object-fit:contain;background:#eef2f3;max-height:none}
+#productList h3{font-size:16px;margin:8px 0 6px;line-height:1.45}
+#productList .cat{color:#1f8a9e;font-size:13px;font-weight:700}
+#productList .price-big{color:#e5484d;font-size:17px}
 </style>
 </head>
 <body class="page-about">
@@ -518,7 +526,7 @@ function carousel(imgs,title){
   const box=el('div',null,'carousel'),track=el('div',null,'carousel-track');
   imgs.forEach((im,k)=>{const sl=el('div',null,'carousel-slide');
     const img=document.createElement('img');img.src=im.src;img.alt=im.title||title||'';img.loading='lazy';
-    img.onclick=e=>{if(img.closest('#shopList'))return;openLightbox(imgs,k,title)};
+    img.onclick=e=>{if(img.closest('#shopList')||img.closest('#productList'))return;openLightbox(imgs,k,title)};
     const inner=el('div',null,'slide-inner');inner.appendChild(img);
     const cap=[im.title,im.year].filter(Boolean).join(' · ');
     if(cap)inner.appendChild(el('div',cap,'slide-cap'));
@@ -665,16 +673,16 @@ function render(c){
   if(c.mail.link){$('mailLink').href=c.mail.link;$('mailLinkWrap').style.display='block'}
   else $('mailLinkWrap').style.display='none';
   const pl=$('productList');pl.innerHTML='';
-  (c.products||[]).forEach(w=>{const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
+  (c.products||[]).forEach((w,i)=>{const d=el('div',null,'work'+(w.status==='售完'?' soldout':''));
     const imgs=normImgs(w.images||w.image);
     if(imgs.length)d.appendChild(carousel(imgs,w.title));
-    d.appendChild(el('h3',w.title));
-    const badges=el('p',null);
+    const h3=el('h3',w.title);
+    if(w.type)h3.appendChild(el('span',' '+w.type,'cat'));
+    d.appendChild(h3);
     if(w.price)d.appendChild(el('span',priceText(w.price),'price-big'));
-    if(w.status)badges.appendChild(el('span',w.status,'badge'));
-    if(w.ip){badges.append(' ');badges.appendChild(el('span',w.ip,'badge'))}
-    if(w.type){badges.append(' ');badges.appendChild(el('span',w.type,'badge'))}
-    d.appendChild(badges);d.appendChild(el('p',w.note,'muted'));pl.appendChild(d)});
+    if(w.note)d.appendChild(el('p',w.note,'muted'));
+    d.onclick=e=>{if(e.target.closest('.car-btn'))return;openDetail(c,i)};
+    pl.appendChild(d)});
   if(!(c.products||[]).length)pl.appendChild(el('p','商品整理中','muted'));
   renderShop(c);
   const com=c.commission||{status:'委託',title:'委託',body:'委託詳情整理中，有興趣歡迎經社交平台聯絡'};
