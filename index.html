@@ -1240,6 +1240,7 @@ $('btn-save').onclick=async()=>{
     close();
     if(b.dataset.edit){$('editor').classList.add('open');
       $('editor').scrollIntoView({behavior:'smooth'});return}
+    if(b.id==='btn-lang'){LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);if(content)render(content);applyLang();showPage(document.querySelector('section.page.active')?.id||'about');return}
     showPage(b.dataset.go);
   });
 })();
