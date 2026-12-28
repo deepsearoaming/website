@@ -343,6 +343,9 @@ body:not(.page-about) header h1{margin-left:-44px}
 footer{margin-top:170px}
 
 footer{margin-top:270px}
+
+.work-edit.dragging{opacity:.85;box-shadow:0 10px 24px rgba(0,0,0,.18);position:relative;z-index:5}
+.work-edit .fold-head{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body class="page-about">
@@ -729,6 +732,33 @@ function rowInputs(values,placeholders){
   return row;
 }
 
+
+/* 長按拖拉排序 */
+function enableDrag(box,handle){
+  let timer=null,dragging=false,startY=0;
+  handle.addEventListener('pointerdown',e=>{
+    startY=e.clientY;
+    timer=setTimeout(()=>{dragging=true;box.classList.add('dragging');
+      if(navigator.vibrate)navigator.vibrate(30)},400);
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!dragging){if(Math.abs(e.clientY-startY)>8)clearTimeout(timer);return}
+    e.preventDefault();
+    const sib=[...box.parentNode.children].filter(x=>x!==box&&x.classList.contains('work-edit'));
+    for(const el2 of sib){
+      const r=el2.getBoundingClientRect();
+      if(e.clientY>r.top&&e.clientY<r.bottom){
+        if(e.clientY<r.top+r.height/2)box.parentNode.insertBefore(box,el2);
+        else box.parentNode.insertBefore(box,el2.nextSibling);
+        break;
+      }
+    }
+  });
+  const end=()=>{clearTimeout(timer);
+    if(dragging){dragging=false;box.classList.remove('dragging');box.classList.add('just-dragged')}};
+  handle.addEventListener('pointerup',end);
+  handle.addEventListener('pointercancel',end);
+}
 function workRow(w,titlePh,notePh,showPrice,showStatus){
   const box=el('div',null,'work-edit');
   let body=box;
@@ -738,9 +768,9 @@ function workRow(w,titlePh,notePh,showPrice,showStatus){
     const arrow=el('span','▶');
     const fname=el('span',(w.title||'（新商品）')+(w.type?' · '+w.type:'')+(w.price?' · '+w.price:''),'fname');
     head.append(arrow,fname);
-    head.onclick=()=>{box.classList.toggle('folded');
+    head.onclick=()=>{if(box.classList.contains('just-dragged')){box.classList.remove('just-dragged');return}box.classList.toggle('folded');
       arrow.textContent=box.classList.contains('folded')?'▶':'▼'};
-    box.appendChild(head);
+    box.appendChild(head);enableDrag(box,head);
     body=el('div',null,'fold-body');box.appendChild(body);
   }
   const imgs=normImgs(w.images||w.image);
