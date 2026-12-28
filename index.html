@@ -829,8 +829,8 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
   $('btn-cart-copy').style.display=$('btn-cart-clear').style.display=count?'':'none';
   const gifts=(c.gifts&&c.gifts.length)?c.gifts:[{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
   const got=gifts.map(g=>({name:g.name,n:Math.floor(total/(+g.amt||1))})).filter(x=>x.n>0);
-  const gift=got.length?'🎁 特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）':
-    count&&gifts[0]?'🎁 再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
+  const gift=got.length?'特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）':
+    count&&gifts[0]?'再買 HK$'+((+gifts[0].amt)-total)+' 滿 $'+gifts[0].amt+' 送'+gifts[0].name:'';
   let ge=$('cartGift');if(!ge){ge=el('p',null,'muted');ge.id='cartGift';$('cartCard').appendChild(ge)}
   ge.textContent=gift;
   const cc=$('cartCard');cc.append($('cartList'),$('cartBar'),cc.querySelector('.row'),ge);
