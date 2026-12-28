@@ -19,14 +19,13 @@ h1{margin:0;font-size:clamp(42px,9vw,76px);line-height:1.15;color:var(--yellow);
 nav{display:flex;gap:10px;justify-content:center;margin:28px 0 22px;flex-wrap:wrap}
 nav button{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--yellow);background:#fff;color:var(--ink);border-radius:999px;padding:10px 26px}
 nav button[aria-selected="true"]{background:var(--yellow);color:#fff}
-section{display:none}section.active{display:block}
+section.page{display:none}section.page.active{display:block}
 .card{background:var(--card);border:2px solid #f1e3b8;border-radius:22px;padding:26px;margin:0 0 18px;box-shadow:0 8px 24px rgba(180,150,70,.12)}
-h2{margin:0 0 12px;font-size:26px;color:#c99a2e}
-h3{margin:0 0 8px;font-size:19px}
-p{margin:0 0 12px}.muted{color:var(--muted)}
+h2{margin:0 0 12px;font-size:26px;color:#c99a2e}h3{margin:0 0 8px;font-size:19px}
+p{margin:0 0 12px;white-space:pre-line}.muted{color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .work{border:2px dashed var(--blue);border-radius:18px;padding:22px;background:#fbffff;text-align:center}
-.work .big{font-size:34px}
+.work img{max-width:100%;border-radius:14px;display:block;margin:0 auto 12px}
 .badge{display:inline-block;background:var(--yellow-soft);border-radius:999px;padding:2px 12px;font-size:13px;font-weight:800;color:#8a6a1d}
 .booth{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .booth-no{background:#fff6d8;border:2px solid var(--yellow);border-radius:16px;padding:14px 22px;text-align:center}
@@ -35,9 +34,20 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}dt{font-wei
 a{color:#2f7f96;font-weight:700}
 .social{display:flex;gap:10px;flex-wrap:wrap}
 .social a{background:#fff6d8;border:2px solid var(--yellow);border-radius:999px;padding:9px 20px;text-decoration:none;color:var(--ink)}
-.social a:hover{background:var(--yellow-soft)}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 0}
+footer button{font:inherit;background:none;border:none;color:var(--muted);cursor:pointer;text-decoration:underline}
 .foot-band{height:70px;margin-top:44px;background:repeating-linear-gradient(90deg,#bfe6ef 0 14px,#d8f0e9 14px 28px,#f3ecc9 28px 42px);border-top:6px solid #fff;border-radius:50% 50% 0 0/28px 28px 0 0}
+/* 編輯模式 */
+#editor{display:none;background:#fff;border:3px solid var(--mint);border-radius:22px;padding:24px;margin:0 0 22px}
+#editor.open{display:block}
+#editor label{display:block;font-weight:800;margin:14px 0 4px;color:#2f7f96}
+#editor input[type=text],#editor input[type=url],#editor input[type=password],#editor textarea{width:100%;font:inherit;padding:9px 12px;border:2px solid #e5d9b0;border-radius:12px;background:#fffdf4;color:var(--ink)}
+#editor textarea{min-height:90px}
+.row{display:flex;gap:8px;margin:6px 0}.row input{flex:1;min-width:0}
+.btn{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--yellow);background:#fff;border-radius:999px;padding:9px 22px;color:var(--ink)}
+.btn.primary{background:var(--yellow);color:#fff}.btn.small{padding:4px 14px;font-size:14px}
+#editStatus{font-weight:700;color:#2f7f96;min-height:1.6em}
+.hint{font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -46,7 +56,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 0}
 <header>
 <h1>深海漫遊</h1>
 <p class="en">Deepsearoaming</p>
-<p class="tagline">同人創作者，主要畫 Project SEKAI / VOCALOID 的作品。</p>
+<p class="tagline" id="tagline"></p>
 <div class="chips"><span class="chip">Project SEKAI</span><span class="chip">VOCALOID</span></div>
 </header>
 <nav role="tablist" aria-label="網站頁面">
@@ -54,60 +64,156 @@ footer{text-align:center;color:var(--muted);font-size:14px;padding:10px 0 0}
 <button role="tab" aria-selected="false" data-tab="booth">出攤資訊</button>
 </nav>
 
-<section id="about" class="active">
-<div class="card">
-<h2>關於我</h2>
-<p>我是深海漫遊（Deepsearoaming），一個同人創作者。</p>
-<p>主要創作 <b>Project SEKAI</b> 和 <b>VOCALOID</b> 的作品，也會在同人展出攤，攤位名為「深海旅館」。</p>
-<p class="muted">作品圖整理中，之後會在這裡更新。</p>
+<div id="editor" aria-label="編輯模式">
+<h2>編輯內容</h2>
+<p class="hint">改完撳「預覽」即刻睇效果；撳「儲存到網站」先會真正更新俾客人睇。儲存需要 GitHub token（只會存在你部機，唔會傳俾其他人）。</p>
+<label>GitHub Token</label>
+<input type="password" id="f-token" placeholder="github_pat_..." autocomplete="off">
+<p class="hint">第一次用要開 token：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token，只揀 <b>website</b> repo，Permissions 入面 Contents 揀 Read and write。</p>
+<label>簡介一句</label><input type="text" id="f-tagline">
+<label>關於我</label><textarea id="f-about"></textarea>
+<label>社交平台（名稱／連結）</label><div id="f-social"></div>
+<button class="btn small" id="add-social" type="button">＋加社交平台</button>
+<label>作品（標題／說明／圖片路徑）</label><div id="f-works"></div>
+<button class="btn small" id="add-work" type="button">＋加作品</button>
+<label>上載圖片到 images 資料夾</label>
+<input type="file" id="f-image" accept="image/*">
+<p class="hint">揀圖後會上載，路徑會自動填入最後一件作品嘅圖片格。</p>
+<label>活動名稱</label><input type="text" id="f-ev-name">
+<label>日期</label><input type="text" id="f-ev-date">
+<label>地點</label><input type="text" id="f-ev-venue">
+<label>攤位編號</label><input type="text" id="f-ev-booth">
+<label>攤位名</label><input type="text" id="f-ev-boothName">
+<label>活動備註</label><input type="text" id="f-ev-note">
+<label>通販標題</label><input type="text" id="f-mail-title">
+<label>通販內容</label><textarea id="f-mail-body"></textarea>
+<p id="editStatus"></p>
+<div class="row" style="flex-wrap:wrap">
+<button class="btn" id="btn-preview" type="button">預覽</button>
+<button class="btn primary" id="btn-save" type="button">儲存到網站</button>
+<button class="btn" id="btn-close" type="button">關閉編輯</button>
+<button class="btn" id="btn-clear-token" type="button">清除 Token</button>
 </div>
-<div class="card">
-<h2>社交平台</h2>
-<div class="social">
-<a href="https://www.instagram.com/deepsearoaming/" target="_blank" rel="noopener">Instagram</a>
-<a href="https://www.facebook.com/share/191iPYEVAc/" target="_blank" rel="noopener">Facebook</a>
-<a href="https://x.com/Deepsearoaming" target="_blank" rel="noopener">X</a>
-<a href="https://www.threads.com/@deepsearoaming" target="_blank" rel="noopener">Threads</a>
 </div>
-</div>
-<div class="card">
-<h2>作品</h2>
-<div class="grid">
-<div class="work"><div class="big">🎵</div><h3>Project SEKAI</h3><p class="muted">作品整理中</p></div>
-<div class="work"><div class="big">🌊</div><h3>VOCALOID</h3><p class="muted">作品整理中</p></div>
-</div>
-</div>
+
+<section id="about" class="page active">
+<div class="card"><h2>關於我</h2><p id="aboutText"></p></div>
+<div class="card"><h2>社交平台</h2><div class="social" id="socialList"></div></div>
+<div class="card"><h2>作品</h2><div class="grid" id="worksList"></div></div>
 </section>
 
-<section id="booth">
+<section id="booth" class="page">
 <div class="card">
 <span class="badge">最新活動</span>
-<h2 style="margin-top:10px">Rainbow Gala 34</h2>
+<h2 style="margin-top:10px" id="evName"></h2>
 <div class="booth">
-<div class="booth-no">攤位<b>M51</b>深海旅館</div>
+<div class="booth-no">攤位<b id="evBooth"></b><span id="evBoothName"></span></div>
 <dl>
-<dt>日期</dt><dd>2026年12月25–26日</dd>
-<dt>地點</dt><dd>AsiaWorld-Expo HALL 3–8</dd>
-<dt>通販</dt><dd>場後通販表單截止：2027年1月3日 23:59</dd>
+<dt>日期</dt><dd id="evDate"></dd>
+<dt>地點</dt><dd id="evVenue"></dd>
+<dt>備註</dt><dd id="evNote"></dd>
 </dl>
 </div>
 </div>
-<div class="card">
-<h2>通販資訊</h2>
-<p>RG34 場後通販表單開放中，截止時間為 <b>2027年1月3日 23:59</b>。</p>
-<p class="muted">商品一覽和通販連結整理中。</p>
-</div>
+<div class="card"><h2 id="mailTitle"></h2><p id="mailBody"></p></div>
 </section>
 
-<footer>© 深海漫遊 Deepsearoaming</footer>
+<footer>© 深海漫遊 Deepsearoaming　<button id="btn-edit" type="button">編輯內容</button></footer>
 </div>
 <div class="foot-band"></div>
 <script>
-const buttons=document.querySelectorAll('nav button');
-buttons.forEach(btn=>btn.addEventListener('click',()=>{
-  buttons.forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===btn.dataset.tab));
+const REPO='deepsearoaming/website';
+let content=null;
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function render(c){
+  $('tagline').textContent=c.tagline||'';
+  $('aboutText').textContent=c.about||'';
+  const sl=$('socialList');sl.innerHTML='';
+  (c.social||[]).forEach(s=>{const a=el('a',s.label);a.href=s.url;a.target='_blank';a.rel='noopener';sl.appendChild(a)});
+  const wl=$('worksList');wl.innerHTML='';
+  (c.works||[]).forEach(w=>{const d=el('div',null,'work');
+    if(w.image){const img=document.createElement('img');img.src=w.image;img.alt=w.title||'';d.appendChild(img)}
+    d.appendChild(el('h3',w.title));d.appendChild(el('p',w.note,'muted'));wl.appendChild(d)});
+  $('evName').textContent=c.event.name;$('evBooth').textContent=c.event.booth;
+  $('evBoothName').textContent=c.event.boothName;$('evDate').textContent=c.event.date;
+  $('evVenue').textContent=c.event.venue;$('evNote').textContent=c.event.note;
+  $('mailTitle').textContent=c.mail.title;$('mailBody').textContent=c.mail.body;
+}
+fetch('content.json?v='+Date.now()).then(r=>r.json()).then(c=>{content=c;render(c);fillEditor(c)})
+ .catch(()=>{$('aboutText').textContent='內容載入失敗，請重新整理。'});
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('active',s.id===btn.dataset.tab));
 }));
+/* 編輯器 */
+function rowInputs(values,placeholders){
+  const row=el('div',null,'row');
+  values.forEach((v,i)=>{const inp=document.createElement('input');inp.type='text';inp.value=v||'';inp.placeholder=placeholders[i];row.appendChild(inp)});
+  const del=el('button','刪','btn small');del.type='button';del.onclick=()=>row.remove();row.appendChild(del);
+  return row;
+}
+function fillEditor(c){
+  $('f-tagline').value=c.tagline||'';$('f-about').value=c.about||'';
+  const fs=$('f-social');fs.innerHTML='';
+  (c.social||[]).forEach(s=>fs.appendChild(rowInputs([s.label,s.url],['名稱','連結'])));
+  const fw=$('f-works');fw.innerHTML='';
+  (c.works||[]).forEach(w=>fw.appendChild(rowInputs([w.title,w.note,w.image],['標題','說明','images/圖名.jpg'])));
+  $('f-ev-name').value=c.event.name;$('f-ev-date').value=c.event.date;$('f-ev-venue').value=c.event.venue;
+  $('f-ev-booth').value=c.event.booth;$('f-ev-boothName').value=c.event.boothName;$('f-ev-note').value=c.event.note;
+  $('f-mail-title').value=c.mail.title;$('f-mail-body').value=c.mail.body;
+  $('f-token').value=localStorage.getItem('gh-token')||'';
+}
+function readEditor(){
+  const rows=id=>[...$(id).querySelectorAll('.row')].map(r=>[...r.querySelectorAll('input')].map(i=>i.value.trim()));
+  return {tagline:$('f-tagline').value.trim(),about:$('f-about').value,
+    social:rows('f-social').filter(r=>r[0]&&r[1]).map(r=>({label:r[0],url:r[1]})),
+    works:rows('f-works').filter(r=>r[0]).map(r=>({title:r[0],note:r[1],image:r[2]})),
+    event:{name:$('f-ev-name').value,date:$('f-ev-date').value,venue:$('f-ev-venue').value,
+      booth:$('f-ev-booth').value,boothName:$('f-ev-boothName').value,note:$('f-ev-note').value},
+    mail:{title:$('f-mail-title').value,body:$('f-mail-body').value}};
+}
+$('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
+$('btn-close').onclick=()=>$('editor').classList.remove('open');
+$('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
+$('add-work').onclick=()=>$('f-works').appendChild(rowInputs(['','',''],['標題','說明','images/圖名.jpg']));
+$('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（未儲存，客人仲未睇到）'};
+$('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
+function token(){const t=$('f-token').value.trim();if(t)localStorage.setItem('gh-token',t);return t}
+async function gh(path,opts={}){
+  const t=token();if(!t)throw new Error('請先填 GitHub Token');
+  const r=await fetch('https://api.github.com/repos/'+REPO+path,{...opts,headers:{
+    'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json','Content-Type':'application/json'}});
+  if(!r.ok)throw new Error('GitHub 回應 '+r.status+'，請檢查 Token 權限');
+  return r.json();
+}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+$('btn-save').onclick=async()=>{
+  const st=$('editStatus');st.textContent='儲存中…';
+  try{
+    const c=readEditor();
+    const cur=await gh('/contents/content.json?ref=main');
+    await gh('/contents/content.json',{method:'PUT',body:JSON.stringify({
+      message:'Update website content',content:b64(JSON.stringify(c,null,2)),sha:cur.sha,branch:'main'})});
+    content=c;render(c);
+    st.textContent='儲存成功！等一兩分鐘，重新整理網站就會見到新內容。';
+  }catch(e){st.textContent='儲存失敗：'+e.message}
+};
+$('f-image').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const st=$('editStatus');st.textContent='上載圖片中…';
+  try{
+    const buf=await file.arrayBuffer();
+    let bin='';const bytes=new Uint8Array(buf);
+    for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const name=Date.now()+'-'+file.name.replace(/[^\w.\-]/g,'_');
+    await gh('/contents/images/'+name,{method:'PUT',body:JSON.stringify({
+      message:'Upload image '+name,content:btoa(bin),branch:'main'})});
+    const rows=$('f-works').querySelectorAll('.row');
+    if(rows.length)rows[rows.length-1].querySelectorAll('input')[2].value='images/'+name;
+    st.textContent='圖片上載成功，路徑已填入最後一件作品。記得撳「儲存到網站」。';
+  }catch(err){st.textContent='上載失敗：'+err.message}
+});
 </script>
 </body>
 </html>
