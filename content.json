@@ -139,6 +139,7 @@
       "ip": "VOCALOID",
       "type": "立牌",
       "variants": [],
+      "variantStock": {},
       "stock": "",
       "isNew": true,
       "images": [
@@ -156,6 +157,7 @@
       "ip": "VOCALOID",
       "type": "明信片",
       "variants": [],
+      "variantStock": {},
       "stock": "",
       "isNew": true,
       "images": [
@@ -173,6 +175,7 @@
       "ip": "Project SEKAI",
       "type": "方卡",
       "variants": [],
+      "variantStock": {},
       "stock": "",
       "isNew": false,
       "images": [
@@ -190,6 +193,7 @@
       "ip": "VOCALOID",
       "type": "明信片",
       "variants": [],
+      "variantStock": {},
       "stock": "",
       "isNew": false,
       "images": [
@@ -207,6 +211,7 @@
       "ip": "VOCALOID",
       "type": "燙金小卡",
       "variants": [],
+      "variantStock": {},
       "stock": "",
       "isNew": false,
       "images": [
@@ -224,6 +229,7 @@
       "ip": "VOCALOID",
       "type": "燙金小卡",
       "variants": [],
+      "variantStock": {},
       "stock": "",
       "isNew": false,
       "images": [
@@ -250,6 +256,16 @@
         "鳳笑夢（底座有光）",
         "鳳笑夢（底座無光）"
       ],
+      "variantStock": {
+        "初音未來（底座有光）": "3",
+        "初音未來（底座無光）": "4",
+        "鏡音鈴（底座有光）": "4",
+        "鏡音鈴（底座無光）": "4",
+        "鏡音連（底座有光）": "4",
+        "鏡音連（底座無光）": "4",
+        "鳳笑夢（底座有光）": "3",
+        "鳳笑夢（底座無光）": "3"
+      },
       "stock": "",
       "isNew": true,
       "images": [
