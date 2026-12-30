@@ -1104,13 +1104,13 @@ function orderDetailBody(o){
   wrap.appendChild(list);
   const subLine=totals.find(l=>l.startsWith('商品合計'));
   if(subLine)subTotal=+subLine.replace(/[^\d.]/g,'')||subTotal;
-  const tt=el('div',null,'order-totals');
-  tt.innerHTML=totals.map(escHtml).join('<br>');
-  wrap.appendChild(tt);
   const gifts=(content&&content.gifts&&content.gifts.length)?content.gifts:
     [{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
   const got=gifts.map(g=>({name:g.name,n:Math.floor(subTotal/(+g.amt||1))})).filter(x=>x.n>0);
   if(got.length)wrap.appendChild(el('p','特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）','order-gift'));
+  const tt=el('div',null,'order-totals');
+  tt.innerHTML=totals.map(escHtml).join('<br>');
+  wrap.appendChild(tt);
   if(delivery.length){
     wrap.appendChild(el('p','送貨資料','order-sec'));
     const dv=el('div',null,'order-delivery');
