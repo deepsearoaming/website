@@ -978,6 +978,7 @@ document.addEventListener('click',e=>{if(!e.composedPath().includes($('cartCard'
 $('btn-cart-form').onclick=()=>{const link=content&&content.mail&&content.mail.link;if(link)window.open(link,'_blank');else alert('表單連結未設定')};
 $('btn-checkout').onclick=()=>{$('cartCard').classList.remove('open');
   $('checkoutList').innerHTML='';$('checkoutList').append($('cartList'));
+  const dc=$('cartDiscount');if(dc&&dc.innerHTML&&dc.style.display!=='none'){const dp=el('p',null);dp.innerHTML=dc.innerHTML;dp.style.cssText='margin:10px 0 0;text-align:right;color:#e5484d;font-weight:700;font-size:14px';$('checkoutList').appendChild(dp)}
   const gf=$('cartGift');if(gf&&gf.innerHTML){const gp=el('p',null);gp.innerHTML=gf.innerHTML;gp.style.cssText='margin:10px 0 0';$('checkoutList').appendChild(gp)}
   const sm=el('p',null);sm.innerHTML=$('cartSummary').innerHTML;sm.style.cssText='border-top:2px solid #e8d9a8;padding-top:10px;text-align:right;font-size:22px;font-weight:900';$('checkoutList').appendChild(sm);
   const dh=el('p','送貨資料');dh.style.cssText='border-top:2px solid #e8d9a8;padding-top:10px;font-weight:900';$('checkoutList').appendChild(dh);
