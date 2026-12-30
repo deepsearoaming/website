@@ -970,7 +970,7 @@ $('btn-order-submit').onclick=()=>{for(const id of['coName','coEmail','coPhone',
    +'<br>郵寄方式：'+esc(ship)+'<br>包裝方式：'+esc(pack)+'<br>付款方式：'+esc($('coPay').value)
    +($('coNote').value?'<br>備註：'+esc($('coNote').value):'')+'</p>'
    +'<p style="color:#8a7a5a">感謝你的訂購，我們會盡快與你聯絡。換裝置查看訂單記錄時，請使用電郵地址及查詢碼查詢。</p></div></div>';
-  const send=proofData=>{const sb=$('btn-order-submit');sb.disabled=true;sb.textContent='提交中…';fetch('https://script.google.com/macros/s/AKfycbw2UwtYrgZTwMUdTR2eA5lIBOF1_v5syNCo1hKj-lNjsfNbOZrCOFWKIcJFNQrO5kaWDg/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({no:ono,code:ocode,items:txt,subTotal:subTotal,shipFee:shipFee,total:grand,name:$('coName').value,phone:$('coPhone').value,addr:$('coAddr').value,ship:ship,pack:pack,pay:$('coPay').value,note:$('coNote').value,turnstileToken:tsToken,email:$('coEmail').value,proofName:proof?proof.name:'',proofType:proof?proof.type:'',proofData:proofData||''})})
+  const send=proofData=>{const sb=$('btn-order-submit');sb.disabled=true;sb.textContent='提交中…';fetch('https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({no:ono,code:ocode,items:txt,subTotal:subTotal,shipFee:shipFee,total:grand,name:$('coName').value,phone:$('coPhone').value,addr:$('coAddr').value,ship:ship,pack:pack,pay:$('coPay').value,note:$('coNote').value,turnstileToken:tsToken,email:$('coEmail').value,proofName:proof?proof.name:'',proofType:proof?proof.type:'',proofData:proofData||''})})
    .then(()=>{sb.disabled=false;sb.textContent='提交訂單';try{const arr=JSON.parse(localStorage.getItem('orders')||'[]');arr.unshift({no:ono,code:ocode,date:new Date().toLocaleString('zh-HK'),total:grand,text:order});localStorage.setItem('orders',JSON.stringify(arr.slice(0,50)))}catch(e){}for(const k in cart)delete cart[k];localStorage.setItem('cart','{}');if(content)renderShop(content);$('orderNo').textContent=ono;$('orderCode').textContent=ocode;showPage('thanks');scrollTo(0,0)}).catch(()=>{sb.disabled=false;sb.textContent='提交訂單';alert('提交失敗，請再試')})};
   if(proof){const rd=new FileReader();rd.onload=()=>send(String(rd.result).split(',')[1]);rd.onerror=()=>send('');rd.readAsDataURL(proof)}else send('')};
 function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.trim().toUpperCase(),box=$('lkResult');
@@ -981,7 +981,7 @@ function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.t
  window[cb]=d=>{clearTimeout(timer);sc.remove();delete window[cb];
   if(!d||!d.ok){box.innerHTML='<p class="muted">找不到此訂單，請檢查電郵地址及查詢碼。</p>';return}
   box.innerHTML='';box.appendChild(orderCard(d))};
- sc.src='https://script.google.com/macros/s/AKfycbw2UwtYrgZTwMUdTR2eA5lIBOF1_v5syNCo1hKj-lNjsfNbOZrCOFWKIcJFNQrO5kaWDg/exec?email='+encodeURIComponent(em)+'&code='+encodeURIComponent(cd)+'&callback='+cb;
+ sc.src='https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(em)+'&code='+encodeURIComponent(cd)+'&callback='+cb;
  sc.onerror=()=>{clearTimeout(timer);box.innerHTML='<p class="muted">查詢失敗，請再試。</p>'};
  document.body.appendChild(sc)}
 function orderCard(o){const d=el('div',null,'order-card');
