@@ -420,7 +420,10 @@ footer{margin-top:56px}
 .order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;font-size:17px}
 .order-total{color:#c0392b;white-space:nowrap}
 .order-meta{color:#8a7a5a;font-size:14px;margin:6px 0 0}
-.order-body{white-space:pre-wrap;font-family:inherit;line-height:1.75;border-top:1px dashed #e8d9a8;padding-top:10px;margin:10px 0 0}
+.order-body{white-space:pre-wrap;font-family:inherit;line-height:1.75;border-top:1px dashed #e8d9a8;padding-top:10px;margin:10px 0 0;display:none}
+.order-card.open .order-body{display:block}
+.order-toggle{cursor:pointer}
+.order-arrow{color:#b8860b;font-size:14px}
 .cart-row img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:0 0 auto}
 .cart-row .ct{flex:1;text-align:left}
 
@@ -987,13 +990,16 @@ function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.t
 function formatOrderText(t){return String(t||'')
  .replace(/^深海漫遊 Deepsearoaming\n訂單確認\n\n訂單號：[^\n]*\n(查詢碼：[^\n]*\n)?\n/,'')
  .replace('我想訂購：','訂購內容')
- .replace(/\n收件人：/,'\n\n送貨資料\n收件人：')
+ .replace(/\n(?!送貨資料\n)收件人：/,'\n\n送貨資料\n收件人：')
  .replace('電話：','電話號碼：').replace('郵寄：','郵寄方式：')
  .replace('包裝：','包裝方式：').replace('付款：','付款方式：')
  .replace(/\n感謝你的訂購[\s\S]*$/,'')}
 function orderCard(o){const d=el('div',null,'order-card');
-  const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
-  const meta=el('p',null,'order-meta');meta.textContent=(o.date||'');d.appendChild(meta);
+  const t=el('div',null,'order-toggle');
+  const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';t.appendChild(h);
+  const meta=el('p',null,'order-meta');meta.innerHTML=(o.date||'')+'　<span class="order-arrow">▸ 查看詳細</span>';t.appendChild(meta);
+  t.onclick=()=>{d.classList.toggle('open');meta.querySelector('.order-arrow').textContent=d.classList.contains('open')?'▾ 收起詳細':'▸ 查看詳細'};
+  d.appendChild(t);
   const pre=el('pre',formatOrderText(o.text),'order-body');d.appendChild(pre);return d}
 function renderOrders(){const box=$('orderHistory');let arr=[];try{arr=JSON.parse(localStorage.getItem('orders')||'[]')}catch(e){}
  box.innerHTML=arr.length?'':'<p class="muted">暫時沒有訂單記錄。</p>';
