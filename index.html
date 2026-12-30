@@ -1053,10 +1053,12 @@ function orderCard(o){const d=el('div',null,'order-card');
   t.onclick=()=>{window._ordersScroll=scrollY;openOrderDetail(o)};
   d.appendChild(t);
   const badge=el('span',o.status||'準備中','order-badge'+statusCls(o.status));d.appendChild(badge);
-  if(!o.status&&o.email){
+  if(o.email){
     fetch('https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(o.email)+'&no='+encodeURIComponent(o.no)+'&callback=cb',{credentials:'omit'})
     .then(r=>r.text()).then(tx=>{const dd=JSON.parse(tx.slice(tx.indexOf('(')+1,tx.lastIndexOf(')')));
-      if(dd.ok&&dd.status){badge.textContent=dd.status;badge.className='order-badge'+statusCls(dd.status);o.status=dd.status}})
+      if(dd.ok&&dd.status){badge.textContent=dd.status;badge.className='order-badge'+statusCls(dd.status);o.status=dd.status;
+        try{const a3=JSON.parse(localStorage.getItem('orders')||'[]');const m3=a3.find(x=>x.no===o.no);
+          if(m3){m3.status=dd.status;if(dd.date)m3.date=dd.date;localStorage.setItem('orders',JSON.stringify(a3))}}catch(_){}}})
     .catch(()=>{});
   }
   return d}
