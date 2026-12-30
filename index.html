@@ -974,6 +974,7 @@ $('btn-cart-form').onclick=()=>{const link=content&&content.mail&&content.mail.l
 $('btn-checkout').onclick=()=>{$('cartCard').classList.remove('open');
   $('checkoutList').innerHTML='';$('checkoutList').append($('cartList'));
   const sm=el('p',null);sm.innerHTML=$('cartSummary').innerHTML;sm.style.cssText='border-top:2px solid #e8d9a8;padding-top:10px;text-align:right;font-size:22px;font-weight:900';$('checkoutList').appendChild(sm);
+  const gf=$('cartGift');if(gf&&gf.textContent){const gp=el('p',gf.textContent);gp.style.cssText='margin:6px 0 0';$('checkoutList').appendChild(gp)}
   const dh=el('p','送貨資料');dh.style.cssText='border-top:2px solid #e8d9a8;padding-top:10px;font-weight:900';$('checkoutList').appendChild(dh);
   showPage('checkout');renderTurnstile();scrollTo(0,0)};
 const TURNSTILE_SITE_KEY='0x4AAAAAAHJpissozUB9exd2';
