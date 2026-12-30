@@ -994,7 +994,7 @@ function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.t
   window[cb]=d=>{clearTimeout(timer);sc.remove();delete window[cb];
    if(!d||!d.ok){box.innerHTML='<p class="muted">找不到此訂單，請檢查電郵地址及訂單號。</p>';return}
    box.innerHTML='';box.appendChild(orderCard(d))};
-  sc.src='https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?authuser=0&email='+encodeURIComponent(em)+'&no='+encodeURIComponent(cd)+'&callback='+cb;
+  sc.src='https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?authuser=-1&email='+encodeURIComponent(em)+'&no='+encodeURIComponent(cd)+'&callback='+cb;
   sc.onerror=()=>{clearTimeout(timer);sc.remove();delete window[cb];
    if(tries<2)attempt();else box.innerHTML='<p class="muted">查詢失敗，請再試。</p>'};
   document.body.appendChild(sc)};
