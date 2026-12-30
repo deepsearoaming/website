@@ -763,7 +763,7 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 </section>
 
 <footer>
-<p>© 2027 深海漫遊 Deepsearoaming 版權所有</p>
+<p>© <span id="copyYear">2027</span> 深海漫遊 Deepsearoaming 版權所有</p>
 <p>所有創作作品的著作權全歸我方所有</p>
 <p>作品僅供參考，禁止私自下載用於 AI 訓練</p>
 <p>保留一切委託創作解釋權</p>
@@ -1025,6 +1025,7 @@ function formatOrderText(t){return String(t||'')
  .replace('電話：','電話號碼：').replace('郵寄：','郵寄方式：')
  .replace('包裝：','包裝方式：').replace('付款：','付款方式：')
  .replace(/\n感謝你的訂購[\s\S]*$/,'')}
+try{$('copyYear').textContent=new Intl.DateTimeFormat('en',{timeZone:'Asia/Hong_Kong',year:'numeric'}).format(new Date())}catch(e){}
 function escHtml(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmtDate(v){if(!v)return '';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('zh-HK')}
 function orderCard(o){const d=el('div',null,'order-card');
