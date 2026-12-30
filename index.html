@@ -944,10 +944,23 @@ $('btn-checkout').onclick=()=>{$('cartCard').classList.remove('open');
   const dh=el('p','送貨資料');dh.style.cssText='border-top:2px solid #e8d9a8;padding-top:10px;font-weight:900';$('checkoutList').appendChild(dh);
   showPage('checkout');scrollTo(0,0)};
 $('btn-order-submit').onclick=()=>{for(const id of['coName','coEmail','coPhone','coAddr'])if(!$(''+id).value.trim()){alert('請填齊所有資料');return}if(!$('coProof').files[0]){alert('請上傳付款憑證');return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('coEmail').value.trim())){alert('請填正確電子郵件');return}if(!/^\d{8}$/.test($('coPhone').value.trim())){alert('電話號碼要8位數字');return}const txt=$('cartList').dataset.text||'';if(!txt){alert('購物車係空嘅');return}
-  const order='我想訂購：\n'+txt+'\n合計 HK$'+$('cartList').dataset.total+'\n收件人：'+$('coName').value+'\n電話：'+$('coPhone').value+'\n地址：'+$('coAddr').value+'\n郵寄：'+document.querySelector('input[name=coShip]:checked').value+'\n包裝：'+document.querySelector('input[name=coPack]:checked').value+'\n付款：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
+  const ship=document.querySelector('input[name=coShip]:checked').value,pack=document.querySelector('input[name=coPack]:checked').value;
+  const subTotal=+$('cartList').dataset.total,shipFee=ship.startsWith('平郵')?10:0,grand=subTotal+shipFee;
+  const order='訂購內容\n'+txt+'\n\n商品合計：HK$'+subTotal+'\n郵寄費用：'+(shipFee?'HK$'+shipFee:'順豐到付')+'\n合計：HK$'+grand+'\n\n送貨資料\n收件人：'+$('coName').value+'\n電話號碼：'+$('coPhone').value+'\n地址：'+$('coAddr').value+'\n郵寄方式：'+ship+'\n包裝方式：'+pack+'\n付款方式：'+$('coPay').value+($('coNote').value?'\n備註：'+$('coNote').value:'');
   const ono='DSR'+Date.now().toString().slice(-8);const ocode=Math.random().toString(36).slice(2,10).toUpperCase();const proof=$('coProof').files[0];
-  const send=proofData=>{const sb=$('btn-order-submit');sb.disabled=true;sb.textContent='提交中…';fetch('https://script.google.com/macros/s/AKfycbw2UwtYrgZTwMUdTR2eA5lIBOF1_v5syNCo1hKj-lNjsfNbOZrCOFWKIcJFNQrO5kaWDg/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({subject:'新訂單 '+ono,body:'訂單號：'+ono+'\n查詢碼：'+ocode+'\n'+order,code:ocode,total:$('cartList').dataset.total,email:$('coEmail').value,proofName:proof?proof.name:'',proofType:proof?proof.type:'',proofData:proofData||''})})
-   .then(()=>{sb.disabled=false;sb.textContent='提交訂單';try{const arr=JSON.parse(localStorage.getItem('orders')||'[]');arr.unshift({no:ono,code:ocode,date:new Date().toLocaleString('zh-HK'),total:$('cartList').dataset.total,text:order});localStorage.setItem('orders',JSON.stringify(arr.slice(0,50)))}catch(e){}$('orderNo').textContent=ono;$('orderCode').textContent=ocode;showPage('thanks');scrollTo(0,0)}).catch(()=>{sb.disabled=false;sb.textContent='提交訂單';alert('提交失敗，請再試')})};
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const itemsHtml=txt.split('\n').map(l=>'<tr><td style="padding:8px 12px;border-bottom:1px solid #f0dfae">'+esc(l)+'</td></tr>').join('');
+  const html='<div style="font-family:sans-serif;background:#fff9e8;padding:24px;color:#4a3a20"><div style="max-width:560px;margin:auto;background:#ffffff;border-radius:16px;padding:28px">'
+   +'<h1 style="margin:0;font-size:24px">深海漫遊 Deepsearoaming</h1><h2 style="margin:8px 0 16px;font-size:18px;color:#b8860b">訂單確認</h2>'
+   +'<p>訂單號：<b>'+ono+'</b><br>查詢碼：<b>'+ocode+'</b></p>'
+   +'<h3>訂購內容</h3><table style="width:100%;border-collapse:collapse">'+itemsHtml+'</table>'
+   +'<p style="text-align:right">商品合計：HK$'+subTotal+'<br>郵寄費用：'+(shipFee?'HK$'+shipFee:'順豐到付')+'<br><b style="font-size:18px">合計：HK$'+grand+'</b></p>'
+   +'<h3>送貨資料</h3><p>收件人：'+esc($('coName').value)+'<br>電話號碼：'+esc($('coPhone').value)+'<br>地址：'+esc($('coAddr').value)
+   +'<br>郵寄方式：'+esc(ship)+'<br>包裝方式：'+esc(pack)+'<br>付款方式：'+esc($('coPay').value)
+   +($('coNote').value?'<br>備註：'+esc($('coNote').value):'')+'</p>'
+   +'<p style="color:#8a7a5a">感謝你的訂購，我們會盡快與你聯絡。換裝置查看訂單記錄時，請使用電郵地址及查詢碼查詢。</p></div></div>';
+  const send=proofData=>{const sb=$('btn-order-submit');sb.disabled=true;sb.textContent='提交中…';fetch('https://script.google.com/macros/s/AKfycbw2UwtYrgZTwMUdTR2eA5lIBOF1_v5syNCo1hKj-lNjsfNbOZrCOFWKIcJFNQrO5kaWDg/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({subject:'新訂單 '+ono,body:'深海漫遊 Deepsearoaming\n訂單確認\n\n訂單號：'+ono+'\n查詢碼：'+ocode+'\n\n'+order+'\n\n感謝你的訂購，我們會盡快與你聯絡。換裝置查看訂單記錄時，請使用電郵地址及查詢碼查詢。',html:html,code:ocode,total:grand,email:$('coEmail').value,proofName:proof?proof.name:'',proofType:proof?proof.type:'',proofData:proofData||''})})
+   .then(()=>{sb.disabled=false;sb.textContent='提交訂單';try{const arr=JSON.parse(localStorage.getItem('orders')||'[]');arr.unshift({no:ono,code:ocode,date:new Date().toLocaleString('zh-HK'),total:grand,text:order});localStorage.setItem('orders',JSON.stringify(arr.slice(0,50)))}catch(e){}$('orderNo').textContent=ono;$('orderCode').textContent=ocode;showPage('thanks');scrollTo(0,0)}).catch(()=>{sb.disabled=false;sb.textContent='提交訂單';alert('提交失敗，請再試')})};
   if(proof){const rd=new FileReader();rd.onload=()=>send(String(rd.result).split(',')[1]);rd.onerror=()=>send('');rd.readAsDataURL(proof)}else send('')};
 function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.trim().toUpperCase(),box=$('lkResult');
  if(!em||!cd){box.innerHTML='<p class="muted">請填電郵同查詢碼。</p>';return}
