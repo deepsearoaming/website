@@ -987,14 +987,18 @@ $('btn-order-submit').onclick=()=>{for(const id of['coName','coEmail','coPhone',
 function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.trim().toUpperCase(),box=$('lkResult');
  if(!em||!cd){box.innerHTML='<p class="muted">請填寫電郵地址及訂單號。</p>';return}
  box.innerHTML='<p class="muted">查詢中…</p>';
- const cb='cb'+Date.now();const sc=document.createElement('script');
- const timer=setTimeout(()=>{box.innerHTML='<p class="muted">查詢失敗，請再試。</p>';sc.remove()},35000);
- window[cb]=d=>{clearTimeout(timer);sc.remove();delete window[cb];
-  if(!d||!d.ok){box.innerHTML='<p class="muted">找不到此訂單，請檢查電郵地址及訂單號。</p>';return}
-  box.innerHTML='';box.appendChild(orderCard(d))};
- sc.src='https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(em)+'&no='+encodeURIComponent(cd)+'&callback='+cb;
- sc.onerror=()=>{clearTimeout(timer);box.innerHTML='<p class="muted">查詢失敗，請再試。</p>'};
- document.body.appendChild(sc)}
+ let tries=0;
+ const attempt=()=>{tries++;const cb='cb'+Date.now()+'_'+tries;const sc=document.createElement('script');
+  const timer=setTimeout(()=>{sc.remove();delete window[cb];
+   if(tries<2)attempt();else box.innerHTML='<p class="muted">查詢失敗，請再試。</p>'},30000);
+  window[cb]=d=>{clearTimeout(timer);sc.remove();delete window[cb];
+   if(!d||!d.ok){box.innerHTML='<p class="muted">找不到此訂單，請檢查電郵地址及訂單號。</p>';return}
+   box.innerHTML='';box.appendChild(orderCard(d))};
+  sc.src='https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(em)+'&no='+encodeURIComponent(cd)+'&callback='+cb;
+  sc.onerror=()=>{clearTimeout(timer);sc.remove();delete window[cb];
+   if(tries<2)attempt();else box.innerHTML='<p class="muted">查詢失敗，請再試。</p>'};
+  document.body.appendChild(sc)};
+ attempt()}
 function formatOrderText(t){return String(t||'')
  .replace(/^深海漫遊 Deepsearoaming\n訂單確認\n\n訂單號：[^\n]*\n(查詢碼：[^\n]*\n)?\n/,'')
  .replace('我想訂購：','訂購內容')
