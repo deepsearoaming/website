@@ -438,6 +438,9 @@ footer{margin-top:56px}
 .order-badge.st-done{background:#e3ecfb;color:#2b5aa6;border-color:#b3c9ee}
 .order-status.st-ship{color:#1e7a3c}
 .order-status.st-done{color:#2b5aa6}
+#cartCard{display:flex;flex-direction:column}
+#cartList{order:1}#cartDiscount{order:2}#cartGift{order:3}#cartBar{order:4}
+#cartCard .row{order:5}#cartCd{order:6}
 .order-badge{
  border:1px solid #e8d9a8;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 #editor:not(.verified) .ed-hint,#editor:not(.verified) .ed-tabs,#editor:not(.verified) .ed-sec,
@@ -943,8 +946,10 @@ function renderCart(c){localStorage.setItem('cart',JSON.stringify(cart));
   const ship=total>=150?'已滿 $150，包 SF 店到店':'再買 HK$'+(150-total)+' 滿 $150 包 SF 店到店';
   const end=new Date('2027-01-03T23:59:59+08:00');const left=end-Date.now();
   const cd=left>0?'通販截止倒數：'+Math.floor(left/864e5)+'日'+Math.floor(left/36e5)%24+'小時':'通販已截止';
-  ge.innerHTML=(gift?gift+'<br>':'')+(count?ship+'<br>'+cd:'');
-  const cc=$('cartCard');cc.append($('cartList'),de,$('cartBar'),cc.querySelector('.row'),ge);
+  ge.innerHTML=(gift?gift+'<br>':'')+(count?ship:'');
+  let ce=$('cartCd');if(!ce){ce=el('p',null,'muted');ce.id='cartCd';$('cartCard').appendChild(ce)}
+  ce.textContent=count?cd:'';
+  const cc=$('cartCard');cc.append($('cartList'),de,ge,$('cartBar'),cc.querySelector('.row'),ce);
   const cl=$('cartList');cl.innerHTML='';cl.dataset.text=lines.join('\n');
   (c.products||[]).forEach((w,i)=>{let seen=0;
     Object.keys(cart).filter(k=>k.startsWith(i+'::')).forEach(k=>{
