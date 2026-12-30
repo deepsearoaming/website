@@ -430,6 +430,10 @@ footer{margin-top:56px}
 .order-price{font-weight:700}
 .order-totals{text-align:right;line-height:1.8;margin-top:10px}
 .order-gift{margin-top:10px}
+.order-status{font-weight:700;color:#b8860b;margin:8px 0 0}
+#editor:not(.verified) .ed-tabs,#editor:not(.verified) .ed-sec,
+#editor:not(.verified) #btn-preview,#editor:not(.verified) #btn-save,
+#editor:not(.verified) #btn-clear-token{display:none!important}
 .order-sec{font-weight:700;margin:16px 0 6px}
 .order-delivery{line-height:1.8;font-size:15px}
 .cart-row img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:0 0 auto}
@@ -985,7 +989,7 @@ $('btn-order-submit').onclick=()=>{for(const id of['coName','coEmail','coPhone',
    +($('coNote').value?'<br>備註：'+esc($('coNote').value):'')+'</p>'
    +'<p style="color:#8a7a5a">感謝你的訂購，我們會盡快與你聯絡。換裝置查看訂單記錄時，請使用電郵地址及訂單號查詢。</p></div></div>';
   const send=proofData=>{const sb=$('btn-order-submit');sb.disabled=true;sb.textContent='提交中…';fetch('https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({no:ono,items:txt,subTotal:subTotal,shipFee:shipFee,total:grand,name:$('coName').value,phone:$('coPhone').value,addr:$('coAddr').value,ship:ship,pack:pack,pay:$('coPay').value,note:$('coNote').value,turnstileToken:tsToken,email:$('coEmail').value,proofName:proof?proof.name:'',proofType:proof?'image/jpeg':'',proofData:proofData||''})})
-   .then(()=>{sb.disabled=false;sb.textContent='提交訂單';try{const arr=JSON.parse(localStorage.getItem('orders')||'[]');arr.unshift({no:ono,date:new Date().toLocaleString('zh-HK'),total:grand,text:order});localStorage.setItem('orders',JSON.stringify(arr.slice(0,50)))}catch(e){}for(const k in cart)delete cart[k];localStorage.setItem('cart','{}');if(content)renderShop(content);$('orderNo').textContent=ono;showPage('thanks');scrollTo(0,0)}).catch(()=>{sb.disabled=false;sb.textContent='提交訂單';alert('提交失敗，請再試')})};
+   .then(()=>{sb.disabled=false;sb.textContent='提交訂單';try{const arr=JSON.parse(localStorage.getItem('orders')||'[]');arr.unshift({no:ono,email:$('coEmail').value,date:new Date().toLocaleString('zh-HK'),total:grand,text:order});localStorage.setItem('orders',JSON.stringify(arr.slice(0,50)))}catch(e){}for(const k in cart)delete cart[k];localStorage.setItem('cart','{}');if(content)renderShop(content);$('orderNo').textContent=ono;showPage('thanks');scrollTo(0,0)}).catch(()=>{sb.disabled=false;sb.textContent='提交訂單';alert('提交失敗，請再試')})};
   if(proof){const img=new Image();img.onload=()=>{const sc=Math.min(1,1200/Math.max(img.width,img.height));
    const cv=document.createElement('canvas');cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
@@ -1027,6 +1031,13 @@ function openOrderDetail(o){const box=$('orderDetailBody');box.innerHTML='';
   const d=el('div',null,'order-card open');
   const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
   const meta=el('p',null,'order-meta');meta.textContent=fmtDate(o.date);d.appendChild(meta);
+  const st=el('p',null,'order-status');st.textContent='運輸情況：'+(o.status||'查詢中…');d.appendChild(st);
+  if(!o.status&&o.email){
+    fetch('https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(o.email)+'&no='+encodeURIComponent(o.no)+'&callback=cb',{credentials:'omit'})
+    .then(r=>r.text()).then(t=>{const dd=JSON.parse(t.slice(t.indexOf('(')+1,t.lastIndexOf(')')));
+      st.textContent='運輸情況：'+(dd.ok?(dd.status||'準備中'):'準備中')})
+    .catch(()=>{st.textContent='運輸情況：準備中'});
+  }else if(!o.status){st.textContent='運輸情況：準備中'}
   d.appendChild(orderDetailBody(o));
   box.appendChild(d);showPage('orderDetail')}
 function orderDetailBody(o){
@@ -1588,7 +1599,7 @@ document.querySelectorAll('.ed-tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.ed-tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.ed-sec').forEach(x=>x.classList.toggle('on',x.dataset.sec===b.dataset.sec));
 });
-$('btn-edit').onclick=()=>{$('editor').classList.add('open');$('editor').scrollIntoView({behavior:'smooth'})};
+$('btn-edit').onclick=()=>{$('editor').classList.add('open');verifyToken();$('editor').scrollIntoView({behavior:'smooth'})};
 $('btn-close').onclick=()=>$('editor').classList.remove('open');
 $('add-social').onclick=()=>$('f-social').appendChild(rowInputs(['',''],['名稱','連結']));
 $('add-com-item').onclick=()=>$('f-com-items').appendChild(workRow({title:'',note:'',images:[]},'項目名稱（例如 Q版頭像）','說明',true));
@@ -1602,7 +1613,20 @@ $('prodSearch').addEventListener('input',e=>{
 $('add-product').onclick=()=>{const r=workRow({title:'',note:'',images:[]},'商品名稱','說明',true,true);r.classList.remove('folded');$('f-products').appendChild(r);r.scrollIntoView({behavior:'smooth',block:'center'})};
 $('add-work').onclick=()=>$('f-works').appendChild(workRow({title:'',note:'',images:[]}));
 $('btn-preview').onclick=()=>{render(readEditor());$('editStatus').textContent='預覽中（尚未儲存，客人尚未看到）'};
-$('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editStatus').textContent='Token 已清除'};
+$('btn-clear-token').onclick=()=>{localStorage.removeItem('gh-token');$('f-token').value='';$('editor').classList.remove('verified');$('editStatus').textContent='Token 已清除'};
+let _vt=null;
+function verifyToken(){const t=$('f-token').value.trim();
+  if(!t){$('editor').classList.remove('verified');return}
+  $('editStatus').textContent='正在確認 Token…';
+  fetch('https://api.github.com/repos/deepsearoaming/website/contents/content.json',
+    {headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}})
+  .then(r=>{if(r.ok){$('editor').classList.add('verified');localStorage.setItem('gh-token',t);
+      $('editStatus').textContent='Token 正確'}
+    else{$('editor').classList.remove('verified');
+      $('editStatus').textContent='Token 不正確或權限不足'}})
+  .catch(()=>{$('editor').classList.remove('verified');
+    $('editStatus').textContent='無法確認 Token，請檢查網絡'})}
+$('f-token').addEventListener('input',()=>{clearTimeout(_vt);_vt=setTimeout(verifyToken,600)});
 function token(){const t=$('f-token').value.trim();if(t)localStorage.setItem('gh-token',t);return t}
 async function gh(path,opts={}){
   const t=token();if(!t)throw new Error('請先填 GitHub Token');
@@ -1645,7 +1669,7 @@ $('btn-save').onclick=async()=>{
   document.addEventListener('click',e=>{if(!menu.contains(e.target))close()});
   menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{
     close();
-    if(b.dataset.edit){$('editor').classList.add('open');
+    if(b.dataset.edit){$('editor').classList.add('open');verifyToken();
       $('editor').scrollIntoView({behavior:'smooth'});return}
     if(b.id==='btn-lang'){LANG=LANG==='en'?'zh':'en';localStorage.setItem('lang',LANG);if(content)render(content);applyLang();const cur=document.querySelector('section.page.active')?.id||'about';
       if(cur==='detail'&&window._detailI!=null)openDetail(content,window._detailI,window._detailFrom||'shop');else showPage(cur);
