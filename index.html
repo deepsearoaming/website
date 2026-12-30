@@ -433,6 +433,12 @@ footer{margin-top:56px}
 .order-status{font-weight:700;color:#b8860b;margin:8px 0 0}
 .order-card{position:relative}
 .order-badge{position:absolute;top:14px;right:16px;background:#fff3c4;color:#8a6d1f;
+}
+.order-badge.st-ship{background:#d9f2e2;color:#1e7a3c;border-color:#a8dcbc}
+.order-badge.st-done{background:#e3ecfb;color:#2b5aa6;border-color:#b3c9ee}
+.order-status.st-ship{color:#1e7a3c}
+.order-status.st-done{color:#2b5aa6}
+.order-badge{
  border:1px solid #e8d9a8;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 #editor:not(.verified) .ed-hint,#editor:not(.verified) .ed-tabs,#editor:not(.verified) .ed-sec,
 #editor:not(.verified) #btn-preview,#editor:not(.verified) #btn-save,
@@ -1026,6 +1032,7 @@ function formatOrderText(t){return String(t||'')
  .replace('包裝：','包裝方式：').replace('付款：','付款方式：')
  .replace(/\n感謝你的訂購[\s\S]*$/,'')}
 try{$('copyYear').textContent=new Intl.DateTimeFormat('en',{timeZone:'Asia/Hong_Kong',year:'numeric'}).format(new Date())}catch(e){}
+function statusCls(v){return v==='已發貨'?' st-ship':v==='已完成'?' st-done':''}
 function escHtml(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmtDate(v){if(!v)return '';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('zh-HK')}
 function orderCard(o){const d=el('div',null,'order-card');
@@ -1034,11 +1041,11 @@ function orderCard(o){const d=el('div',null,'order-card');
   const meta=el('p',null,'order-meta');meta.innerHTML=fmtDate(o.date)+'　<span class="order-arrow">查看詳細 ›</span>';t.appendChild(meta);
   t.onclick=()=>{window._ordersScroll=scrollY;openOrderDetail(o)};
   d.appendChild(t);
-  const badge=el('span',o.status||'準備中','order-badge');d.appendChild(badge);
+  const badge=el('span',o.status||'準備中','order-badge'+statusCls(o.status));d.appendChild(badge);
   if(!o.status&&o.email){
     fetch('https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(o.email)+'&no='+encodeURIComponent(o.no)+'&callback=cb',{credentials:'omit'})
     .then(r=>r.text()).then(tx=>{const dd=JSON.parse(tx.slice(tx.indexOf('(')+1,tx.lastIndexOf(')')));
-      if(dd.ok&&dd.status){badge.textContent=dd.status;o.status=dd.status}})
+      if(dd.ok&&dd.status){badge.textContent=dd.status;badge.className='order-badge'+statusCls(dd.status);o.status=dd.status}})
     .catch(()=>{});
   }
   return d}
@@ -1047,11 +1054,11 @@ function openOrderDetail(o){const box=$('orderDetailBody');box.innerHTML='';
   const d=el('div',null,'order-card open');
   const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
   const meta=el('p',null,'order-meta');meta.textContent=fmtDate(o.date);d.appendChild(meta);
-  const st=el('p',null,'order-status');st.textContent='運輸情況：'+(o.status||'查詢中…');d.appendChild(st);
+  const st=el('p',null,'order-status');st.textContent='運輸情況：'+(o.status||'查詢中…');st.className='order-status'+statusCls(o.status);d.appendChild(st);
   if(!o.status&&o.email){
     fetch('https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(o.email)+'&no='+encodeURIComponent(o.no)+'&callback=cb',{credentials:'omit'})
     .then(r=>r.text()).then(t=>{const dd=JSON.parse(t.slice(t.indexOf('(')+1,t.lastIndexOf(')')));
-      st.textContent='運輸情況：'+(dd.ok?(dd.status||'準備中'):'準備中')})
+      const sv=dd.ok?(dd.status||'準備中'):'準備中';st.textContent='運輸情況：'+sv;st.className='order-status'+statusCls(sv)})
     .catch(()=>{st.textContent='運輸情況：準備中'});
   }else if(!o.status){st.textContent='運輸情況：準備中'}
   d.appendChild(orderDetailBody(o));
