@@ -992,7 +992,7 @@ function formatOrderText(t){return String(t||'')
  .replace('包裝：','包裝方式：').replace('付款：','付款方式：')
  .replace(/\n感謝你的訂購[\s\S]*$/,'')}
 function orderCard(o){const d=el('div',null,'order-card');
-  const h=el('div',null,'order-head');h.innerHTML='<span>'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
+  const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
   const meta=el('p',null,'order-meta');meta.textContent=(o.date||'');d.appendChild(meta);
   const pre=el('pre',formatOrderText(o.text),'order-body');d.appendChild(pre);return d}
 function renderOrders(){const box=$('orderHistory');let arr=[];try{arr=JSON.parse(localStorage.getItem('orders')||'[]')}catch(e){}
