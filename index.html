@@ -420,7 +420,7 @@ footer{margin-top:56px}
 .order-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;font-size:17px}
 .order-total{color:#c0392b;white-space:nowrap}
 .order-meta{color:#8a7a5a;font-size:14px;margin:6px 0 0}
-.order-body{white-space:pre-wrap;font-family:inherit;line-height:1.75;border-top:1px dashed #e8d9a8;padding-top:10px;margin:10px 0 0;display:none}
+.order-body{white-space:pre-wrap;font-family:inherit;font-size:15px;line-height:1.65;overflow-wrap:break-word;border-top:1px dashed #e8d9a8;padding-top:10px;margin:10px 0 0;display:none}
 .order-card.open .order-body{display:block}
 .order-toggle{cursor:pointer}
 .order-arrow{color:#b8860b;font-size:14px}
@@ -1002,7 +1002,7 @@ function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.t
 function formatOrderText(t){return String(t||'')
  .replace(/^深海漫遊 Deepsearoaming\n訂單確認\n\n訂單號：[^\n]*\n(查詢碼：[^\n]*\n)?\n/,'')
  .replace('我想訂購：','訂購內容')
- .replace(/\n(?!送貨資料\n)收件人：/,'\n\n送貨資料\n收件人：')
+ .replace(/\n收件人：/,m=>String(t).includes('送貨資料')?m:'\n\n送貨資料\n收件人：')
  .replace('電話：','電話號碼：').replace('郵寄：','郵寄方式：')
  .replace('包裝：','包裝方式：').replace('付款：','付款方式：')
  .replace(/\n感謝你的訂購[\s\S]*$/,'')}
