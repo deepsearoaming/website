@@ -424,6 +424,14 @@ footer{margin-top:56px}
 .order-card.open .order-body{display:block}
 .order-toggle{cursor:pointer}
 .order-arrow{color:#b8860b;font-size:14px}
+.order-items .cart-row{grid-template-columns:56px 1fr auto}
+.order-items .cart-row img{width:56px;height:56px;grid-row:auto}
+.order-qty{color:#8a7a5a;font-size:14px}
+.order-price{font-weight:700}
+.order-totals{text-align:right;line-height:1.8;margin-top:10px}
+.order-gift{margin-top:10px}
+.order-sec{font-weight:700;margin:16px 0 6px}
+.order-delivery{line-height:1.8;font-size:15px}
 .cart-row img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:0 0 auto}
 .cart-row .ct{flex:1;text-align:left}
 
@@ -1006,6 +1014,7 @@ function formatOrderText(t){return String(t||'')
  .replace('電話：','電話號碼：').replace('郵寄：','郵寄方式：')
  .replace('包裝：','包裝方式：').replace('付款：','付款方式：')
  .replace(/\n感謝你的訂購[\s\S]*$/,'')}
+function escHtml(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function fmtDate(v){if(!v)return '';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('zh-HK')}
 function orderCard(o){const d=el('div',null,'order-card');
   const t=el('div',null,'order-toggle');
@@ -1017,8 +1026,57 @@ function openOrderDetail(o){const box=$('orderDetailBody');box.innerHTML='';
   const d=el('div',null,'order-card open');
   const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
   const meta=el('p',null,'order-meta');meta.textContent=fmtDate(o.date);d.appendChild(meta);
-  const pre=el('pre',formatOrderText(o.text),'order-body');d.appendChild(pre);
+  d.appendChild(orderDetailBody(o));
   box.appendChild(d);showPage('orderDetail')}
+function orderDetailBody(o){
+  const wrap=el('div',null,'order-detail-body');
+  const lines=formatOrderText(o.text).split('\n').map(x=>x.trim()).filter(Boolean);
+  const items=[];const totals=[];const delivery=[];let mode='';
+  for(const l of lines){
+    if(l==='訂購內容'){mode='items';continue}
+    if(l==='送貨資料'){mode='delivery';continue}
+    if(/^(商品合計|郵寄費用|合計)：/.test(l)){mode='totals';totals.push(l);continue}
+    if(mode==='items')items.push(l);
+    else if(mode==='delivery')delivery.push(l);
+    else if(mode==='totals')totals.push(l);
+  }
+  if(!items.length){const pre=el('pre',formatOrderText(o.text),'order-body');pre.style.display='block';wrap.appendChild(pre);return wrap}
+  wrap.appendChild(el('p','訂購內容','order-sec'));
+  const list=el('div',null,'order-items');
+  let subTotal=0;
+  for(const l of items){
+    const m=l.match(/^(.+?) × (\d+)（\$([\d.]+)）$/);
+    const row=el('div',null,'cart-row');
+    const name=m?m[1]:l,qty=m?+m[2]:1,price=m?+m[3]:0;
+    subTotal+=price*qty;
+    let src='';
+    if(content&&content.products){
+      const w=content.products.find(p=>name.startsWith(p.title))||
+        content.products.find(p=>name.includes(p.title));
+      if(w){const im=normImgs(w)[0];if(im)src=im.src}
+    }
+    const img=document.createElement('img');img.src=src;img.alt='';row.appendChild(img);
+    const ct=el('div',null,'ct');ct.innerHTML=escHtml(name)+'<br><span class="order-qty">數量 '+qty+'</span>';row.appendChild(ct);
+    row.appendChild(el('span','$'+price,'order-price'));
+    list.appendChild(row);
+  }
+  wrap.appendChild(list);
+  const subLine=totals.find(l=>l.startsWith('商品合計'));
+  if(subLine)subTotal=+subLine.replace(/[^\d.]/g,'')||subTotal;
+  const tt=el('div',null,'order-totals');
+  tt.innerHTML=totals.map(escHtml).join('<br>');
+  wrap.appendChild(tt);
+  const gifts=(content&&content.gifts&&content.gifts.length)?content.gifts:
+    [{amt:30,name:'隨機明信片'},{amt:50,name:'初音貼紙'}];
+  const got=gifts.map(g=>({name:g.name,n:Math.floor(subTotal/(+g.amt||1))})).filter(x=>x.n>0);
+  if(got.length)wrap.appendChild(el('p','特典：'+got.map(x=>x.name+' × '+x.n).join('，')+'（送完即止）','order-gift'));
+  if(delivery.length){
+    wrap.appendChild(el('p','送貨資料','order-sec'));
+    const dv=el('div',null,'order-delivery');
+    dv.innerHTML=delivery.map(escHtml).join('<br>');
+    wrap.appendChild(dv);
+  }
+  return wrap}
 function renderOrders(){const box=$('orderHistory');let arr=[];try{arr=JSON.parse(localStorage.getItem('orders')||'[]')}catch(e){}
  box.innerHTML=arr.length?'':'<p class="muted">暫時沒有訂單記錄。</p>';
  arr.forEach(o=>box.appendChild(orderCard(o)))}
