@@ -732,6 +732,9 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 <p><input id="lkCode" name="dsr-lk-code-x" autocomplete="off" placeholder="訂單號（例如 DSR1234567890）" style="width:100%"></p>
 <p><button class="btn" type="button" onclick="lookupOrder()">查詢訂單</button></p><div id="lkResult"></div>
 <h3>此裝置的記錄</h3><div id="orderHistory"></div></div></section>
+<section id="orderDetail" class="page"><div class="card">
+<button class="btn small" type="button" onclick="showPage('orders')">← 返回訂單記錄</button>
+<div id="orderDetailBody"></div></div></section>
 <section id="commission" class="page">
 <div class="card">
 <span class="badge" id="comStatus">委託</span>
@@ -997,10 +1000,15 @@ function formatOrderText(t){return String(t||'')
 function orderCard(o){const d=el('div',null,'order-card');
   const t=el('div',null,'order-toggle');
   const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';t.appendChild(h);
-  const meta=el('p',null,'order-meta');meta.innerHTML=(o.date||'')+'　<span class="order-arrow">▸ 查看詳細</span>';t.appendChild(meta);
-  t.onclick=()=>{d.classList.toggle('open');meta.querySelector('.order-arrow').textContent=d.classList.contains('open')?'▾ 收起詳細':'▸ 查看詳細'};
-  d.appendChild(t);
-  const pre=el('pre',formatOrderText(o.text),'order-body');d.appendChild(pre);return d}
+  const meta=el('p',null,'order-meta');meta.innerHTML=(o.date||'')+'　<span class="order-arrow">查看詳細 ›</span>';t.appendChild(meta);
+  t.onclick=()=>openOrderDetail(o);
+  d.appendChild(t);return d}
+function openOrderDetail(o){const box=$('orderDetailBody');box.innerHTML='';
+  const d=el('div',null,'order-card open');
+  const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
+  const meta=el('p',null,'order-meta');meta.textContent=(o.date||'');d.appendChild(meta);
+  const pre=el('pre',formatOrderText(o.text),'order-body');d.appendChild(pre);
+  box.appendChild(d);showPage('orderDetail')}
 function renderOrders(){const box=$('orderHistory');let arr=[];try{arr=JSON.parse(localStorage.getItem('orders')||'[]')}catch(e){}
  box.innerHTML=arr.length?'':'<p class="muted">暫時沒有訂單記錄。</p>';
  arr.forEach(o=>box.appendChild(orderCard(o)))}
@@ -1202,7 +1210,8 @@ const pageHeads={
   shop:['商店','SHOP',''],
   detail:['商品詳情','ITEM',''],
   commission:['委託','COMMISSION','委託項目、價錢與流程'],
- orders:['訂單記錄','ORDERS','在此裝置提交的訂單']
+ orders:['訂單記錄','ORDERS','在此裝置提交的訂單'],
+  orderDetail:['訂單詳情','ORDER','']
 };
 function showPage(id){
   if(id&&id!=='detail'&&!window._pop&&location.hash!=='#'+id)history.pushState({page:id},'','#'+id);
@@ -1211,7 +1220,7 @@ function showPage(id){
   document.body.className='page-'+id+((typeof LANG!=='undefined'&&LANG==='en')?' lang-en':'');
   if(id==='shop'){$('cartFab').style.display='';$('cartCard').style.display=''} if(id==='orders'&&typeof renderOrders==='function')renderOrders();
   const h=pageHeads[id];if(!h)return;
-  const headsEn={about:'Deepsearoaming',booth:'Event Info',shop:'Shop',detail:'Item',commission:'Commission',orders:'Orders'};
+  const headsEn={about:'Deepsearoaming',booth:'Event Info',shop:'Shop',detail:'Item',commission:'Commission',orders:'Orders',orderDetail:'Order'};
   $('pageTitle').textContent=(typeof LANG!=='undefined'&&LANG==='en')?headsEn[id]:h[0];$('pageEn').textContent=h[1];
   $('tagline').textContent=h[2]===null?(content?content.tagline||'':''):h[2];
   $('avatar').style.display=(id==='about'&&content&&content.avatar)?'block':'none';
