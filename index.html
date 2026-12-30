@@ -994,7 +994,7 @@ function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.t
   window[cb]=d=>{clearTimeout(timer);sc.remove();delete window[cb];
    if(!d||!d.ok){box.innerHTML='<p class="muted">找不到此訂單，請檢查電郵地址及訂單號。</p>';return}
    box.innerHTML='';box.appendChild(orderCard(d))};
-  sc.src='https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?email='+encodeURIComponent(em)+'&no='+encodeURIComponent(cd)+'&callback='+cb;
+  sc.src='https://script.google.com/macros/s/AKfycbyaSR0585VllzE8T-SBC2mAg18TFY8y8XDduVfoc-f60QBJaL3VOA4DakEfNcjFmzt6/exec?authuser=0&email='+encodeURIComponent(em)+'&no='+encodeURIComponent(cd)+'&callback='+cb;
   sc.onerror=()=>{clearTimeout(timer);sc.remove();delete window[cb];
    if(tries<2)attempt();else box.innerHTML='<p class="muted">查詢失敗，請再試。</p>'};
   document.body.appendChild(sc)};
@@ -1006,16 +1006,17 @@ function formatOrderText(t){return String(t||'')
  .replace('電話：','電話號碼：').replace('郵寄：','郵寄方式：')
  .replace('包裝：','包裝方式：').replace('付款：','付款方式：')
  .replace(/\n感謝你的訂購[\s\S]*$/,'')}
+function fmtDate(v){if(!v)return '';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('zh-HK')}
 function orderCard(o){const d=el('div',null,'order-card');
   const t=el('div',null,'order-toggle');
   const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';t.appendChild(h);
-  const meta=el('p',null,'order-meta');meta.innerHTML=(o.date||'')+'　<span class="order-arrow">查看詳細 ›</span>';t.appendChild(meta);
+  const meta=el('p',null,'order-meta');meta.innerHTML=fmtDate(o.date)+'　<span class="order-arrow">查看詳細 ›</span>';t.appendChild(meta);
   t.onclick=()=>openOrderDetail(o);
   d.appendChild(t);return d}
 function openOrderDetail(o){const box=$('orderDetailBody');box.innerHTML='';
   const d=el('div',null,'order-card open');
   const h=el('div',null,'order-head');h.innerHTML='<span>訂單號：'+o.no+'</span><span class="order-total">合計 HK$'+(o.total||'')+'</span>';d.appendChild(h);
-  const meta=el('p',null,'order-meta');meta.textContent=(o.date||'');d.appendChild(meta);
+  const meta=el('p',null,'order-meta');meta.textContent=fmtDate(o.date);d.appendChild(meta);
   const pre=el('pre',formatOrderText(o.text),'order-body');d.appendChild(pre);
   box.appendChild(d);showPage('orderDetail')}
 function renderOrders(){const box=$('orderHistory');let arr=[];try{arr=JSON.parse(localStorage.getItem('orders')||'[]')}catch(e){}
