@@ -1010,7 +1010,11 @@ function lookupOrder(){const em=$('lkEmail').value.trim(),cd=$('lkCode').value.t
   .then(r=>r.text()).then(t=>{clearTimeout(timer);
    const d=JSON.parse(t.slice(t.indexOf('(')+1,t.lastIndexOf(')')));
    if(!d||!d.ok){box.innerHTML='<p class="muted">找不到此訂單，請檢查電郵地址及訂單號。</p>';return}
-   box.innerHTML='';box.appendChild(orderCard(d))})
+   d.email=em;box.innerHTML='';box.appendChild(orderCard(d));
+   try{const arr=JSON.parse(localStorage.getItem('orders')||'[]');
+     const m=arr.find(x=>x.no===d.no);
+     if(m){m.email=em;m.status=d.status;localStorage.setItem('orders',JSON.stringify(arr));renderOrders()}
+   }catch(e){}})
   .catch(()=>{clearTimeout(timer);
    if(tries<2)attempt();else box.innerHTML='<p class="muted">查詢失敗，請再試。</p>'})};
  attempt()}
