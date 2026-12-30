@@ -434,7 +434,7 @@ footer{margin-top:56px}
 .order-card{position:relative}
 .order-badge{position:absolute;top:14px;right:16px;background:#fff3c4;color:#8a6d1f;
  border:1px solid #e8d9a8;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
-#editor:not(.verified) .ed-tabs,#editor:not(.verified) .ed-sec,
+#editor:not(.verified) .ed-hint,#editor:not(.verified) .ed-tabs,#editor:not(.verified) .ed-sec,
 #editor:not(.verified) #btn-preview,#editor:not(.verified) #btn-save,
 #editor:not(.verified) #btn-clear-token{display:none!important}
 .order-sec{font-weight:700;margin:16px 0 6px}
@@ -606,10 +606,10 @@ body.page-shop #cartCard:not(.open),body.page-detail #cartCard:not(.open){displa
 
 <div id="editor" aria-label="編輯模式">
 <h2>編輯內容</h2>
-<p class="hint">修改後按「預覽」即可查看效果；按「儲存到網站」後，客人才會看到更新。儲存需要 GitHub token（只會保存在你的裝置，不會傳送給其他人）。</p>
+<p class="hint ed-hint">修改後按「預覽」即可查看效果；按「儲存到網站」後，客人才會看到更新。儲存需要 GitHub token（只會保存在你的裝置，不會傳送給其他人）。</p>
 <label>GitHub Token</label>
 <input type="password" id="f-token" placeholder="github_pat_..." autocomplete="off">
-<p class="hint">首次使用需要建立 token：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token，只選擇 <b>website</b> repo，Permissions 中的 Contents 選擇 Read and write。</p>
+<p class="hint ed-hint">首次使用需要建立 token：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token，只選擇 <b>website</b> repo，Permissions 中的 Contents 選擇 Read and write。</p>
 <div class="ed-tabs">
 <button type="button" data-sec="basic" class="on">基本</button>
 <button type="button" data-sec="works">作品</button>
